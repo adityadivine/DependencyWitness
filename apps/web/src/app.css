@@ -48,3 +48,32 @@
 section[aria-label="Investigation report"],section[aria-label="Example report"]{min-width:0;overflow-wrap:anywhere}
 section[aria-label="Investigation report"] input,.shell input[type=file]{max-width:100%;min-width:0}
 .investigation-list button{max-width:100%;overflow-wrap:anywhere}
+
+/* M08 migration/impact analysis and bounded relationship graph */
+.analysis-panel{margin-top:24px;padding-top:16px;border-top:1px solid #d9dee6}
+.metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0 20px}
+.metrics-grid div{padding:10px 12px;background:white;border:1px solid #d9dee6;border-radius:6px}
+.metrics-grid dt{font-size:13px;color:#596475}
+.metrics-grid dd{margin:4px 0 0;font-size:20px;font-weight:650}
+.evidence-link{display:inline-block;margin-right:8px}
+.graph-section{margin-top:24px}
+.graph-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:8px 0 12px}
+.graph-warning{padding:8px 12px;background:#fff8e6;border:1px solid #e6c675;border-radius:6px}
+.graph-canvas-wrap{overflow:auto;background:white;border:1px solid #d9dee6;border-radius:6px;margin-bottom:16px}
+.graph-svg{display:block;width:100%;min-width:720px;height:auto}
+.graph-edge{stroke:#b9c2ce;stroke-width:1.5}
+.graph-edge.highlighted{stroke:#234f86;stroke-width:2.5}
+.graph-node{cursor:pointer}
+.graph-node:focus-visible rect{stroke:#5984bf;stroke-width:3}
+.graph-node rect{fill:#f4f6f9;stroke:#96a3b3;stroke-width:1.2}
+.graph-node-package rect{fill:#e8f0fa;stroke:#234f86}
+.graph-node-repository rect{fill:#eef2f7;stroke:#4f6278}
+.graph-node-release rect{fill:#edf7f0;stroke:#2d6a4f}
+.graph-node-snapshot rect{fill:#fff8e6;stroke:#8d6e1f}
+.graph-node-finding rect{fill:#f9eae9;stroke:#7f2a30}
+.graph-node-experiment rect{fill:#f2ecfa;stroke:#5d3a9b}
+.graph-node.selected rect{stroke:#234f86;stroke-width:2.5}
+.graph-node-label{font-size:12px;font-weight:600;fill:#202631}
+.graph-node-kind-text{font-size:10px;fill:#596475}
+.graph-table-btn{background:#f4f6f9;color:#202631;border-color:#cbd3dc;padding:4px 8px;font-size:13px}
+.graph-table-btn[aria-pressed=true]{outline:2px solid #234f86;outline-offset:-1px}

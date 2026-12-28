@@ -125,3 +125,7 @@ uv run dependencywitness experiment run plan.json --output experiment.json --sch
 ```
 
 Approval is bound to the exact SHA-256 `planDigest`; any change to commands, limits, versions, manifest content or isolation descriptor invalidates approval. Failed baselines, timeouts, cancellations, infrastructure errors and cleanup failures are recorded as `inconclusive`. Results apply only to the tested revision, environment, dependency versions and approved commands.
+
+### Migration metrics and relationship graph (M08)
+
+Saved investigations and the synthetic example report display evidence-backed migration and impact metrics (separating declared range satisfaction from verified isolated experiments, with explicit uncertainty ratios and limitations), chronological declaration transitions, and a bounded directed relationship graph (`80` nodes / `160` edges max) paired with a keyboard-accessible table alternative. No schema changes or external visualization dependencies are required.

@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: LIVE DOCKER VERIFIED on feat/m07-isolated-experiments (PR #11); awaiting maintainer review and merge. M08 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: IMPLEMENTED AND LOCALLY VERIFIED on feat/m08-analysis-and-graph; CI pending. M09 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -165,3 +165,20 @@ Live Docker Desktop verification (`Docker Engine 29.10.2`, `desktop-linux`, `nod
 Remaining:
 - Confirm updated CI passes on PR #11 (`feat/m07-isolated-experiments`), mark ready for review, and leave squash merge to the maintainer.
 - Untracked scratch files from the earlier harness session (`.corepack-bin/`, `.pnpm-check.log`, `engine/.tmp/`, `engine/dependencywitness-*.lock`, `engine/dependencywitness-preflight-*`, `engine/pytest-of-adity/`) are intentionally excluded from git commits.
+
+## M08 migration metrics and relationship graph
+
+Branch: `feat/m08-analysis-and-graph`, base: `a1a86c0` (`origin/main`, PR #11 squash merge).
+
+Implemented without adding new dependencies or modifying the canonical `investigation-v1.json` schema:
+- `apps/web/src/analysis.ts`: deterministic `computeInvestigationMetrics()` (separating declared vs verified compatibility counts, inconclusive/unavailable counts, evidence gaps, chronological migration transitions per repository with linked snapshot evidence IDs, and release impact summaries with uncertainty ratios and evidence IDs) and `buildRelationshipGraph()` (hard-bounded to `MAX_GRAPH_NODES = 80` and `MAX_GRAPH_EDGES = 160` with explicit truncation metadata).
+- `apps/web/src/RelationshipGraph.tsx`: accessible inline SVG directed graph (`role="img"`, `<title>`, `<desc>`, keyboard-focusable node selection highlighting connected edges and evidence links), node type filter, diagram/table toggle, truncation notice, and full accessible table alternative.
+- `apps/web/src/AnalysisPanel.tsx` integrated into `InvestigationReport` in `apps/web/src/InvestigationLibrary.tsx`, covering both saved investigations and the synthetic example report.
+- `apps/web/src/app.css`: responsive styles for metrics grid, graph diagram, selection states, and tables.
+- `apps/web/src/analysis.test.ts`: 5 unit tests covering declared/verified/inconclusive separation, chronological migration transitions, release impact ranking, verified experiment fixture handling, and graph truncation bounds.
+
+Local verification on this host:
+- `pnpm.cmd check`: ESLint passed, `tsc --noEmit` passed, Vitest `9 passed (51 tests)`, Vite production build succeeded (`dist/assets/index-CvXprHFB.js`, 477.00 kB; `dist/assets/index-Cp-2sHvS.css`, 6.29 kB).
+
+Remaining:
+- Push `feat/m08-analysis-and-graph`, open PR for review, verify CI (`engine`, `web`, `browser`), and leave squash merge to the maintainer.
