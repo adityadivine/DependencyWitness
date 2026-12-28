@@ -1,10 +1,10 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: IN_PROGRESS on feat/m05-browser-investigations. M06 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED. M06: acceptance verified on feat/m06-local-engine; awaiting review and merge. M07 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
-No successful build or test run confirmed. Next: inspect CI, fix failures, generate lockfiles, finish semantic validation and license review.
+Historical bootstrap checkpoint (superseded by later CI results). No successful build or test run confirmed at that checkpoint. Next: inspect CI, fix failures, generate lockfiles, finish semantic validation and license review.
 
 CI run 52296809218: Python job passed, frontend installation/lint/typecheck passed, App test passed, contract suite failed at AJV strict schema compilation (missing array type on conditional minItems). Build skipped. Added explicit types without disabling strict mode. CI now exports generated lockfiles as artifacts for review. Fix and artifact generation not yet verified.
 
@@ -108,3 +108,25 @@ M05-T01 through T04: completed for the current browser MVP scope. Foundation che
 ## Browser CI rate-limit follow-up
 
 PR browser verification uses the existing GitHub matrix fixture and retains investigation persistence, import/export and Python validation. The live GitHub CORS and multi-repository pagination check remains available through manual workflow dispatch with live_github enabled; exhausted quota fails that explicit check with a distinct diagnostic. Live npm checks remain unchanged. Preview readiness is now bounded and fails explicitly. Hosted verification pending; no new acceptance results claimed.
+
+## M06 local engine
+
+M06-T01 in progress on feat/m06-local-engine. Added read-only pinned HEAD history, bounded manifest blobs, SHA-256 and explicit gaps with a synthetic Git fixture. CI pending; no local execution claimed. M06-T02 artifact export remains pending.
+
+M06-T02 initial CLI export added. Uses explicit canonical schema path, structural and reference validation, exclusive output creation, and browser 2 MiB limit. Local source URNs omit filesystem paths and remote credentials. Candidate compatibility is not evaluated. Cross-runtime verification pending.
+
+Added CLI regression and hosted browser import of an actual synthetic Git CLI export. CI pending. No local filesystem paths exported.
+
+Foundation run 52313773728: web passed; engine failed Ruff (UTC alias, Typer defaults, imports, exception types). Corrected reported diagnostics; rerun pending.
+
+Run 52314326043: Ruff passed; four tests passed including local history and CLI export; stale status assertion failed. Browser run 52314326029: CLI export succeeded, existing browser checks passed, new import timed out. Updated status assertion, switched local identifiers to reserved .invalid HTTPS URLs for browser safety compatibility, and added import error diagnostics. Verification pending.
+
+Foundation 52314664758 and browser 52314664773 passed on d5e8902, including CLI artifact import. Added optional versioned SQLite store/restore commands, schema and reference checks, exclusive restore output and persistence regression tests. CI pending.
+
+Added Git transport/helper hardening and oversized/invalid manifest and worktree isolation tests (358b73e). Added CLI SQLite round-trip, duplicate and overwrite regression coverage and documented persistence. Latest verification pending.
+
+M06 checkpoint: Foundation 52315387135 and browser 52315387117 passed on 27f7ba8. Subsequent fixes reject malformed SQLite payloads, report truncated/shallow history and omit potentially sensitive dependency references. Added privacy regression coverage. Latest batch requires CI verification; no completion claimed.
+
+## M06 acceptance
+
+M06-T01 and M06-T02 verified on 2d68866: Foundation 52317090098 and browser 52317090091 passed. Bounded committed Git history, missing and oversized manifests, shallow and truncated history, privacy omissions, SQLite round trips and malformed payload rejection are covered. The hosted browser imports an actual CLI-generated artifact. Only non-bare SHA-1 repository roots are supported; numeric declaration allowlist is conservative and does not evaluate compatibility. No third-party code execution, public deployment or physical disk exhaustion test claimed. PR #10 awaits review; M07 begins after merge.

@@ -47,7 +47,7 @@ DependencyWitness aims to make software dependency history observable, explainab
 
 ## Project Status
 
-DependencyWitness supports npm package and release exploration. Historical repository analysis is in development on the M03 feature branch.
+DependencyWitness supports npm package and release exploration. Browser investigations are implemented through M05; M06 local analysis is in development.
 
 Development will follow a structured milestone based roadmap, with an emphasis on correctness, maintainability, security, accessibility, and reproducibility.
 
@@ -88,3 +88,26 @@ The browser and CLI are independent. See `packages/contracts/README.md` for the 
 ### Declared compatibility preview
 
 After retrieving repository history, compare each manifest declaration with up to 20 matching npm releases. Filter by repository, version or finding, then select a cell to inspect the exact manifest commit and registry source. Export filtered results with the original range, source links, timestamps and manifest hash. The matrix evaluates declared npm ranges. Runtime compatibility requires separate tests.
+
+### Local history investigation (M06 preview)
+
+From the engine directory:
+
+```sh
+uv run dependencywitness investigate /path/to/local/repo express --output investigation.json --schema ../packages/contracts/schemas/investigation-v1.json
+```
+
+Import the JSON in Saved investigations. The output must not already exist. The reader pins HEAD, follows the selected manifest path (not renames), and does not execute project code. Local source URLs use the reserved .invalid domain and are identifiers, not public links. Candidate releases and runtime compatibility are not evaluated.
+
+### Local investigation persistence
+
+From the `engine` directory, store a previously exported investigation and restore it by its JSON `id`:
+
+```sh
+uv run dependencywitness store investigation.json investigations.sqlite --schema ../packages/contracts/schemas/investigation-v1.json
+uv run dependencywitness restore investigations.sqlite INVESTIGATION_ID --output restored.json --schema ../packages/contracts/schemas/investigation-v1.json
+```
+
+Storage is local, optional, and does not overwrite existing investigation IDs or export files. Local evidence URLs use the reserved `.invalid` domain and are identifiers, not remotely accessible sources. History analysis does not execute repository code or evaluate runtime compatibility.
+
+Local exports omit declarations outside a conservative numeric range character allowlist, including URL, file, Git, tag and named prerelease references. Such omissions are explicitly inconclusive. Snapshot truncation and shallow history are reported. Review artifacts before sharing: selected package names, relative manifest paths, commit identifiers and hashes remain visible.
