@@ -15,5 +15,8 @@ Package, release, repository, snapshot, declaration, finding, evidence, investig
 
 Declared compatibility is range satisfaction only. Verified compatibility requires a successful baseline and controlled candidate experiment. Installation, build and test failures remain separately classified. Failed baseline means inconclusive.
 
+## Optional local AI layer (M10–M16)
+Optional AI dependencies live under `[project.optional-dependencies].ai` in `engine/pyproject.toml`. Local inference (Ollama on loopback), embeddings (Sentence Transformers), FAISS vector storage, SQLite FTS5 keyword search, LangChain, and LangGraph stay strictly decoupled from the deterministic compatibility engine. See [docs/ai/ARCHITECTURE.md](ai/ARCHITECTURE.md).
+
 ## Delivery
 M01 establishes pnpm workspace, uv project, contracts and CI. M02 delivers actual npm package exploration before historical analysis. Hash routing supports static Pages deployment. No required backend or paid inference.

@@ -20,3 +20,9 @@ Test malformed and oversized imports, path traversal, HTML injection, token reda
 
 ## Residual risks
 Containers are not a perfect security boundary. Historical environments may be unavailable. Public data can contain sensitive material; avoid unnecessary collection. Report limitations explicitly.
+
+## Optional local AI controls (M10–M16)
+- Bind local AI inference and API services to loopback only; never transmit repository data to external AI services or enable hosted telemetry.
+- Never auto-download large models without explicit user opt-in (`allow_model_download=True` / `DW_AI_ALLOW_MODEL_DOWNLOAD=1`).
+- Treat all retrieved text as untrusted data; separate system instructions from evidence and use read-only bounded tools by default.
+- Validate all cited evidence IDs and forbid AI from independently assigning verified compatibility classifications.
