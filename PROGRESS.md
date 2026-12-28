@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: IMPLEMENTED AND LOCALLY VERIFIED on feat/m08-analysis-and-graph; CI pending. M09 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: IN_PROGRESS on feat/m09-production-readiness. M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -182,3 +182,17 @@ Local verification on this host:
 
 Remaining:
 - Push `feat/m08-analysis-and-graph`, open PR for review, verify CI (`engine`, `web`, `browser`), and leave squash merge to the maintainer.
+
+## M09 production readiness
+
+Branch: `feat/m09-production-readiness`, base: `6ffe617` (`origin/main`, PR #12 squash merge).
+
+Implemented:
+- `apps/web/src/security.test.ts`: threat-model regression tests covering unsupported schema versions, oversized (>2 MiB) and malformed JSON imports, credential-bearing and non-HTTPS/file source URLs, untrusted query-string injection, snapshot/evidence mismatches, CSV formula escaping, and absence of unsafe DOM execution primitives (`dangerouslySetInnerHTML`, `eval`, `new Function`).
+- `apps/web/src/accessibility.test.ts`: static accessibility assertions covering landmarks, labeled search inputs, `role="status"` live regions, SVG `role="img"` / `<title>` / `<desc>`, keyboard-focusable graph nodes, accessible graph table alternative, and explicit limitation text.
+- `docs/RELEASE_CHECKLIST.md`: reproducible build/test commands, security and accessibility checklists, license audit gate, known limitations, and Pages deployment notes.
+- `docs/LICENSE_AUDIT.md`: updated M09 status distinguishing verified inventory generation from open legal notice review prior to redistributing bundled artifacts.
+
+Remaining:
+- Run full verification, push `feat/m09-production-readiness`, open PR, confirm CI passes, and leave merge to maintainer.
+- Manual screen-reader walkthrough and formal third-party license notice clearance remain open prior to a public v1.0 distribution.

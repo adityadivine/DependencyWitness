@@ -1,0 +1,100 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { expect, test } from 'vitest';
+import { AnalysisPanel } from './AnalysisPanel';
+import { App } from './App';
+import { RelationshipGraph } from './RelationshipGraph';
+import type { Investigation } from './investigations';
+
+const sample: Investigation = {
+  schemaVersion: '1.0.0',
+  id: 'a11y-sample',
+  createdAt: '2026-01-01T00:00:00Z',
+  package: { ecosystem: 'npm', name: 'example-pkg' },
+  evidence: [
+    {
+      id: 'ev-reg',
+      sourceUrl: 'https://example.invalid/reg',
+      retrievedAt: '2026-01-01T00:00:00Z',
+    },
+    {
+      id: 'ev-snap',
+      sourceUrl: 'https://example.invalid/snap',
+      retrievedAt: '2026-01-01T00:00:00Z',
+      commitSha: 'a'.repeat(40),
+      path: 'package.json',
+    },
+  ],
+  repositories: [
+    {
+      id: 'org/app',
+      owner: 'org',
+      name: 'app',
+      url: 'https://example.invalid/org/app',
+    },
+  ],
+  releases: [
+    {
+      version: '1.0.0',
+      publishedAt: '2025-12-01T00:00:00Z',
+      evidenceId: 'ev-reg',
+    },
+  ],
+  snapshots: [
+    {
+      id: 'snap-1',
+      repositoryId: 'org/app',
+      commitSha: 'a'.repeat(40),
+      committedAt: '2025-12-10T00:00:00Z',
+      manifestPath: 'package.json',
+      evidenceId: 'ev-snap',
+      declarations: [
+        { name: 'example-pkg', range: '^1.0.0', category: 'dependencies' },
+      ],
+    },
+  ],
+  findings: [
+    {
+      id: 'finding-1',
+      repository: 'org/app',
+      release: '1.0.0',
+      status: 'declared_compatible',
+      method: 'manifest_range',
+      snapshotId: 'snap-1',
+      evidenceIds: ['ev-reg', 'ev-snap'],
+      limitations: ['Declared range only.'],
+    },
+  ],
+};
+
+test('App provides landmark, labeled search input and status live region', () => {
+  const html = renderToStaticMarkup(createElement(App));
+  expect(html).toContain('<main');
+  expect(html).toContain('<header');
+  expect(html).toContain('for="package"');
+  expect(html).toContain('id="package"');
+  expect(html).toContain('role="status"');
+});
+
+test('RelationshipGraph exposes SVG semantics, keyboard focus and table alternative', () => {
+  const html = renderToStaticMarkup(
+    createElement(RelationshipGraph, { data: sample }),
+  );
+  expect(html).toContain('role="img"');
+  expect(html).toContain('<title>');
+  expect(html).toContain('<desc>');
+  expect(html).toContain('tabindex="0"');
+  expect(html).toContain('role="button"');
+  expect(html).toContain('Accessible graph table');
+  expect(html).toContain('<table');
+});
+
+test('AnalysisPanel renders labeled region and explicit limitation text', () => {
+  const html = renderToStaticMarkup(
+    createElement(AnalysisPanel, { data: sample }),
+  );
+  expect(html).toContain('aria-label="Migration and impact analysis"');
+  expect(html).toContain('Uncertainty and limitations');
+  expect(html).toContain('Declared compatibility reflects semver range satisfaction only');
+  expect(html).toContain('No verified isolated runtime experiment findings');
+});
