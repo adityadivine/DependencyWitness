@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: IMPLEMENTED AND LOCALLY VERIFIED on feat/m12-langchain-qa-citations. M13 through M16: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: MERGED via PR #16 at 88555d1. M13: IMPLEMENTED AND LOCALLY VERIFIED on feat/m13-langgraph-agents. M14 through M16: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -258,3 +258,19 @@ Implemented:
 Local verification:
 - `uv --directory engine run ruff check src tests`: `All checks passed!`
 - `uv --directory engine run pytest -q tests/test_ai_foundation.py tests/test_ai_rag.py tests/test_ai_qa.py`: `20 passed in 1.28s`
+
+## M13 agentic investigation engine
+
+Branch: `feat/m13-langgraph-agents`, base: `88555d1` (`origin/main`, PR #16 squash merge).
+
+Implemented:
+- `engine/src/dependencywitness/ai/agents/state.py`: typed `InvestigationState` with serialization.
+- `engine/src/dependencywitness/ai/storage/checkpoints.py`: versioned SQLite `CheckpointStore`.
+- `engine/src/dependencywitness/ai/agents/tools/evidence_tools.py`: read-only hybrid search evidence tools (no shell, network, or arbitrary filesystem access).
+- `engine/src/dependencywitness/ai/agents/graph.py`: deterministic query routing (`simple`/`complex`), bounded multi-step retrieval and retry loops, human-approval pause/resume gate, cancellation, and event hooks.
+- CLI: `dependencywitness ai investigate`.
+- Tests: `engine/tests/test_ai_agents.py` (5 deterministic tests).
+
+Local verification:
+- `uv --directory engine run ruff check src tests`: `All checks passed!`
+- `uv --directory engine run pytest -q tests/test_ai_foundation.py tests/test_ai_rag.py tests/test_ai_qa.py tests/test_ai_agents.py`: `25 passed in 2.54s`
