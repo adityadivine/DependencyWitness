@@ -60,18 +60,16 @@ function PackageExplorer() {
     <SiteHeader active="explorer" />
     <main className="shell">
     <section className="hero">
-      <div className="hero-bg" aria-hidden="true" />
       <div className="hero-content">
-        <div className="hero-badge">Open Source · MIT · Local-First</div>
+        <p className="hero-eyebrow">NPM · GITHUB · LOCAL GIT</p>
         <h1 className="hero-title">Explore package history</h1>
-        <p className="hero-subtitle">Every dependency has a history. Investigate its impact across npm releases, exact Git commits, declared ranges, and isolated experiments.</p>
+        <p className="hero-subtitle">Every dependency has a history. Investigate its impact across published releases, exact Git commits, declared ranges, and isolated experiments.</p>
         <form className="hero-search-form" onSubmit={e => {e.preventDefault(); void search();}}>
           <label htmlFor="package" className="sr-only">npm package name</label>
           <div className="command-bar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="command-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="package" value={name} onChange={e=>setName(e.target.value)} placeholder="Search npm package (e.g. express, @types/node)" required/>
+            <input id="package" value={name} onChange={e=>setName(e.target.value)} placeholder="express, react, @types/node" required/>
             {loading && <button type="button" className="btn-secondary command-btn" onClick={()=>request.current?.abort()}>Cancel</button>}
-            <button type="submit" className="command-btn">{loading ? 'Searching…' : 'Explore package'}</button>
+            <button type="submit" className="command-btn">{loading ? 'Searching…' : 'Explore'}</button>
           </div>
         </form>
         <QuickPackages onSelect={pkg => { void search(pkg); }} />
