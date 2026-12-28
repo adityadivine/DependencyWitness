@@ -10,6 +10,7 @@ try {
   await page.getByRole('table').waitFor();
   await page.getByLabel('Filter versions').fill('4.18');
   await page.getByText('4.18.2',{exact:true}).waitFor();
+  if (process.env.DW_LIVE_GITHUB === 'true') {
   const history = page.getByRole('region', {name: 'Repository history'});
   await page.setViewportSize({width: 1280, height: 900});
   const cors = await page.evaluate(async () => {
@@ -21,6 +22,9 @@ try {
       reset: response.headers.get('x-ratelimit-reset'),
     };
   });
+  if (cors.status === 429 || (cors.status === 403 && cors.remaining === '0')) {
+    throw new Error('Live GitHub API rate limit exhausted: ' + JSON.stringify(cors));
+  }
   if (cors.status !== 200 || !cors.link?.includes('rel="next"') || !/^\d+$/.test(cors.remaining ?? '') ||
       !/^\d+$/.test(cors.reset ?? '')) throw new Error('GitHub CORS or pagination headers unavailable: ' + JSON.stringify(cors));
   await page.getByLabel('Public GitHub repositories, one per line').fill('expressjs/express\npillarjs/router');
@@ -42,6 +46,9 @@ try {
   }
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('History overflows the mobile viewport');
   console.log('Live GitHub CORS, exact-SHA manifest evidence, multi-repository history and mobile pagination passed');
+  } else {
+    console.log('Live GitHub history not requested; running fixture-based investigation checks');
+  }
   const matrixPage = await browser.newPage({viewport: {width: 390, height: 844}});
   await matrixPage.goto(previewUrl);
   await matrixPage.getByRole('button', {name: 'Explore package'}).click();
