@@ -129,3 +129,7 @@ Approval is bound to the exact SHA-256 `planDigest`; any change to commands, lim
 ### Migration metrics and relationship graph (M08)
 
 Saved investigations and the synthetic example report display evidence-backed migration and impact metrics (separating declared range satisfaction from verified isolated experiments, with explicit uncertainty ratios and limitations), chronological declaration transitions, and a bounded directed relationship graph (`80` nodes / `160` edges max) paired with a keyboard-accessible table alternative. No schema changes or external visualization dependencies are required.
+
+### Release readiness (M09)
+
+See [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) for reproducible build commands, security and accessibility checks, known limitations, and the open third-party license review ([docs/LICENSE_AUDIT.md](docs/LICENSE_AUDIT.md)).
