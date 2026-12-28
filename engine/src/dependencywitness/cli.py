@@ -55,3 +55,62 @@ def investigate(
         typer.echo(f"Investigation failed: {type(exc).__name__}", err=True)
         raise typer.Exit(1) from exc
     typer.echo("Investigation exported.")
+
+
+@app.command()
+def store(
+    artifact: Path,
+    database: Path,
+    schema: Annotated[Path, typer.Option()],
+) -> None:
+    """Validate and persist a portable investigation in SQLite."""
+    import sqlite3
+
+    from jsonschema import ValidationError
+
+    from dependencywitness.contracts import check_historical_references, validate_investigation
+    from dependencywitness.storage import MAX_ARTIFACT_BYTES, StorageError, save
+
+    try:
+        with artifact.open("rb") as stream:
+            payload = stream.read(MAX_ARTIFACT_BYTES + 1)
+        if len(payload) > MAX_ARTIFACT_BYTES:
+            raise StorageError("Artifact too large.")
+        data = json.loads(payload)
+        validate_investigation(data, json.loads(schema.read_text(encoding="utf-8")))
+        if check_historical_references(data):
+            raise StorageError("Invalid artifact references.")
+        save(database, data["id"], payload)
+    except (OSError, ValueError, ValidationError, sqlite3.Error, StorageError) as exc:
+        typer.echo(f"Storage failed: {type(exc).__name__}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo("Investigation stored.")
+
+
+@app.command()
+def restore(
+    database: Path,
+    identity: str,
+    output: Annotated[Path, typer.Option()],
+    schema: Annotated[Path, typer.Option()],
+) -> None:
+    """Restore and revalidate an investigation without overwriting files."""
+    import sqlite3
+
+    from jsonschema import ValidationError
+
+    from dependencywitness.contracts import check_historical_references, validate_investigation
+    from dependencywitness.storage import StorageError, load
+
+    try:
+        payload = load(database, identity)
+        data = json.loads(payload)
+        validate_investigation(data, json.loads(schema.read_text(encoding="utf-8")))
+        if check_historical_references(data):
+            raise StorageError("Invalid artifact references.")
+        with output.open("xb") as stream:
+            stream.write(payload)
+    except (OSError, ValueError, ValidationError, sqlite3.Error, StorageError) as exc:
+        typer.echo(f"Restore failed: {type(exc).__name__}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo("Investigation restored.")

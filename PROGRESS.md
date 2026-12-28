@@ -120,3 +120,5 @@ Added CLI regression and hosted browser import of an actual synthetic Git CLI ex
 Foundation run 52313773728: web passed; engine failed Ruff (UTC alias, Typer defaults, imports, exception types). Corrected reported diagnostics; rerun pending.
 
 Run 52314326043: Ruff passed; four tests passed including local history and CLI export; stale status assertion failed. Browser run 52314326029: CLI export succeeded, existing browser checks passed, new import timed out. Updated status assertion, switched local identifiers to reserved .invalid HTTPS URLs for browser safety compatibility, and added import error diagnostics. Verification pending.
+
+Foundation 52314664758 and browser 52314664773 passed on d5e8902, including CLI artifact import. Added optional versioned SQLite store/restore commands, schema and reference checks, exclusive restore output and persistence regression tests. CI pending.
