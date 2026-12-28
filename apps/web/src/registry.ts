@@ -37,7 +37,7 @@ export function parseMetadata(value: unknown, name: string, sourceUrl: string): 
 export async function fetchPackage(input: string, signal: AbortSignal): Promise<PackageMetadata> {
   const name = input.trim();
   const url = registryUrl(name);
-  const response = await fetch(url, {signal, credentials: 'omit', headers: {Accept: 'application/json'}});
+  const response = await fetch(url, {signal, cache: 'no-store', credentials: 'omit', headers: {Accept: 'application/json'}});
   if (response.status === 404) throw new Error('Package not found.');
   if (response.status === 429) throw new Error('Registry rate limit reached. Try again later.');
   if (!response.ok) throw new Error('Registry request failed (' + response.status + ').');

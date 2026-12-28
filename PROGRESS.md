@@ -39,3 +39,5 @@ M02 in progress: npm adapter, release explorer, semantic version ordering and bo
 M02 live probe 52300288545 passed; foundation checks 52300169850 passed. Added version search and 50-row pagination to bound rendered rows. Latest CI and actual browser verification pending.
 
 M02 foundation checks 52300544286 and live registry probe 52300544410 passed. Browser probe 52300544467 failed before application execution because Playwright 1.56.1 does not support Ubuntu 26.04. Pinned browser runner to Ubuntu 24.04; rerun pending.
+
+Browser run 52300715006 reached live Express and scoped package results and version filtering, but offline replay assertion timed out. Possible HTTP cache reuse; bypass HTTP cache for explicit registry refresh, verify local snapshot and force network failure in browser probe. Rerun required; root cause not yet confirmed.
