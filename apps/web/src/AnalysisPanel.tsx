@@ -61,17 +61,22 @@ export function AnalysisPanel({ data }: { data: Investigation }) {
       {metrics.releaseImpacts.length === 0 ? (
         <p>No release impact findings recorded.</p>
       ) : (
-        <div className="table">
+        <div
+          className="table"
+          role="region"
+          tabIndex={0}
+          aria-label="Release impact summary table"
+        >
           <table>
             <thead>
               <tr>
-                <th>Release</th>
-                <th>Total</th>
-                <th>Declared ok/no</th>
-                <th>Verified ok/no</th>
-                <th>Inconclusive</th>
-                <th>Uncertainty</th>
-                <th>Evidence</th>
+                <th scope="col">Release</th>
+                <th scope="col">Total</th>
+                <th scope="col">Declared ok/no</th>
+                <th scope="col">Verified ok/no</th>
+                <th scope="col">Inconclusive</th>
+                <th scope="col">Uncertainty</th>
+                <th scope="col">Evidence</th>
               </tr>
             </thead>
             <tbody>
@@ -96,6 +101,7 @@ export function AnalysisPanel({ data }: { data: Investigation }) {
                           key={id}
                           href={source.sourceUrl}
                           className="evidence-link"
+                          aria-label={`Evidence ${id} for release ${impact.release}`}
                         >
                           {id.slice(0, 16)}
                         </a>
@@ -119,16 +125,21 @@ export function AnalysisPanel({ data }: { data: Investigation }) {
           No declaration range transitions observed across adjacent snapshots.
         </p>
       ) : (
-        <div className="table">
+        <div
+          className="table"
+          role="region"
+          tabIndex={0}
+          aria-label="Migration transitions table"
+        >
           <table>
             <thead>
               <tr>
-                <th>Repository</th>
-                <th>Change</th>
-                <th>From</th>
-                <th>To</th>
-                <th>Commits</th>
-                <th>Evidence</th>
+                <th scope="col">Repository</th>
+                <th scope="col">Change</th>
+                <th scope="col">From</th>
+                <th scope="col">To</th>
+                <th scope="col">Commits</th>
+                <th scope="col">Evidence</th>
               </tr>
             </thead>
             <tbody>

@@ -1,6 +1,31 @@
+from datetime import datetime
 from typing import Any
+from urllib.parse import urlparse
 
 from jsonschema import Draft202012Validator, FormatChecker
+
+_FORMAT_CHECKER = FormatChecker()
+
+
+@_FORMAT_CHECKER.checks("date-time")
+def _check_datetime(value: object) -> bool:
+    if not isinstance(value, str) or "T" not in value and "t" not in value:
+        return False
+    normalized = value[:-1] + "+00:00" if value.endswith(("Z", "z")) else value
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError:
+        return False
+    return parsed.tzinfo is not None
+
+
+@_FORMAT_CHECKER.checks("uri")
+def _check_uri(value: object) -> bool:
+    if not isinstance(value, str) or not value or any(ch.isspace() for ch in value):
+        return False
+    parsed = urlparse(value)
+    return bool(parsed.scheme) and ":" in value
+
 
 RUN_DETAIL_FIELDS = (
     "dependencyVersion", "status", "startedAt", "completedAt",
@@ -12,7 +37,7 @@ EXPERIMENT_DETAIL_FIELDS = ("baselineVersion", "approvedAt", "commands", "limits
 def validate_investigation(data: Any, schema: dict[str, Any]) -> None:
     """Validate against the caller-supplied canonical investigation schema."""
     Draft202012Validator.check_schema(schema)
-    Draft202012Validator(schema, format_checker=FormatChecker()).validate(data)
+    Draft202012Validator(schema, format_checker=_FORMAT_CHECKER).validate(data)
 
 
 def check_evidence_references(data: dict[str, Any]) -> list[str]:
