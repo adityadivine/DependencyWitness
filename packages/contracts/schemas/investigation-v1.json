@@ -158,7 +158,8 @@
                     "declared_incompatible"
                   ]
                 }
-              }
+              },
+              "type": "object"
             },
             "then": {
               "properties": {
@@ -166,9 +167,11 @@
                   "const": "manifest_range"
                 },
                 "evidenceIds": {
-                  "minItems": 1
+                  "minItems": 1,
+                  "type": "array"
                 }
-              }
+              },
+              "type": "object"
             }
           },
           {
@@ -180,7 +183,8 @@
                     "verified_incompatible"
                   ]
                 }
-              }
+              },
+              "type": "object"
             },
             "then": {
               "properties": {
@@ -188,9 +192,11 @@
                   "const": "local_experiment"
                 },
                 "evidenceIds": {
-                  "minItems": 2
+                  "minItems": 2,
+                  "type": "array"
                 }
-              }
+              },
+              "type": "object"
             }
           }
         ]
