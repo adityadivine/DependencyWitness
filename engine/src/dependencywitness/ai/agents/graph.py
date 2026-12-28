@@ -1,6 +1,7 @@
 """Bounded, checkpointable agentic investigation workflow (LangGraph-compatible)."""
 from __future__ import annotations
 
+import re
 import threading
 from collections.abc import Callable
 from typing import Any
@@ -8,6 +9,7 @@ from uuid import uuid4
 
 from dependencywitness.ai.agents.state import InvestigationState
 from dependencywitness.ai.agents.tools.domain_tools import (
+    evaluate_package_semver_tool,
     search_compatibility_tool,
     search_git_history_tool,
     search_github_evidence_tool,
@@ -35,6 +37,20 @@ _COMPLEX_MARKERS = (
     "timeline",
     "first",
 )
+
+
+_RANGE_PATTERN = re.compile(r"(?:^|\s)([\^~><=]=?\d+\.\d+\.\d+)(?=\s|$|[,;?.)])")
+_VERSION_PATTERN = re.compile(r"(?:^|\s)(v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(?=\s|$|[,;?.)])")
+
+
+def _extract_semver_pair(question: str) -> tuple[str, str] | None:
+    range_match = _RANGE_PATTERN.search(question)
+    if not range_match:
+        return None
+    version_match = _VERSION_PATTERN.search(question)
+    if not version_match:
+        return None
+    return (version_match.group(1), range_match.group(1))
 
 
 def classify_query(question: str) -> str:
@@ -208,6 +224,39 @@ def run_investigation(
             state.completed_steps.append(step_name)
             checkpoint(state)
             emit("tool_completed", {"step": step_name, "tool": tool_name, "hits": len(hits)})
+
+        # Optional deterministic semver range check when question includes both version and range.
+        semver_pair = _extract_semver_pair(state.question)
+        if (
+            semver_pair is not None
+            and "evaluate_semver" not in state.completed_steps
+            and state.tool_calls < state.max_tool_calls
+            and not cancelled()
+        ):
+            version, range_spec = semver_pair
+            emit(
+                "tool_started",
+                {"step": "evaluate_semver", "tool": "evaluate_package_semver_tool"},
+            )
+            semver_result = evaluate_package_semver_tool(version, range_spec)
+            state.tool_calls += 1
+            state.tool_results.append(
+                {
+                    "step": "evaluate_semver",
+                    "tool": "evaluate_package_semver_tool",
+                    "result": semver_result,
+                }
+            )
+            state.completed_steps.append("evaluate_semver")
+            checkpoint(state)
+            emit(
+                "tool_completed",
+                {
+                    "step": "evaluate_semver",
+                    "tool": "evaluate_package_semver_tool",
+                    "satisfies": semver_result["satisfies"],
+                },
+            )
 
         # Bounded evaluation & retry loop.
         while (

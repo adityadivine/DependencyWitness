@@ -96,4 +96,51 @@ export class LocalAIClient {
     }
     return (await response.json()) as AIGroundedAnswer;
   }
+
+  async streamInvestigation(
+    payload: {
+      index_id: string;
+      question: string;
+      model: string;
+      cutoff_timestamp?: string;
+      require_approval?: boolean;
+    },
+    onEvent: (event: SSEEvent) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const response = await fetch(`${this.baseUrl}/api/v1/investigations/stream`, {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify(payload),
+      signal,
+    });
+    if (!response.ok) {
+      throw new Error(`Local AI investigation stream failed (${response.status}).`);
+    }
+    if (!response.body) {
+      const text = await response.text();
+      for (const frame of parseSSEFrames(text)) onEvent(frame);
+      return;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const parts = buffer.split(/\r?\n\r?\n/);
+      buffer = parts.pop() ?? '';
+      for (const part of parts) {
+        for (const frame of parseSSEFrames(part + '\n\n')) {
+          onEvent(frame);
+        }
+      }
+    }
+    if (buffer.trim()) {
+      for (const frame of parseSSEFrames(buffer + '\n\n')) {
+        onEvent(frame);
+      }
+    }
+  }
 }

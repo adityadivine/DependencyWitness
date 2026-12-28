@@ -1,6 +1,6 @@
 # Progress
 
-M00–M17 + PR #21 (license/a11y) + PR #22–#24 (UI) + PR #25 (audit): MERGED on main at ae798f9. M18/M19: IMPLEMENTED AND LOCALLY VERIFIED on feat/m18-m19-ai-workspace.
+M00–M17 + PR #21 (license/a11y) + PR #22–#24 (UI) + PR #25 (audit) + PR #26 (M18/M19) + PR #27 (M20 AI depth): MERGED on main at a88afea. M21 (semver tool auto-wiring, optional FastAPI streaming/security test, `#/ai` live SSE tool activity, WCAG AA light/dark contrast checks): IMPLEMENTED on feat/m21-polish-and-checks.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
