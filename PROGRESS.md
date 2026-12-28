@@ -33,3 +33,5 @@ Run 52298798465 passed. Reviewed license logs and identified GPLv3+ rfc3987, MPL
 Maintainer explicitly selected MIT instead of Apache-2.0 on 2026-12-28. Updated project license and package metadata; upstream licenses unchanged. Verify locked CI after metadata change.
 
 Maintainer approved deferral of remaining D00-01 audit to M09. M01 engineering baseline passed; final MIT revision CI status: completed / success. Acceptance conditional on final CI; M02 next after merge.
+
+M02 in progress: npm adapter, release explorer, semantic version ordering and bounded single-package localStorage fallback implemented. Cached data explicitly marked stale. Live probes and CI pending; cache tests and comprehensive semver validation remain.
