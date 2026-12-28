@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: IN_PROGRESS on feat/m09-production-readiness. M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: IMPLEMENTED AND LOCALLY VERIFIED on feat/m10-local-ai-foundation; CI pending. M11 through M16: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -196,3 +196,28 @@ Implemented:
 Remaining:
 - Run full verification, push `feat/m09-production-readiness`, open PR, confirm CI passes, and leave merge to maintainer.
 - Manual screen-reader walkthrough and formal third-party license notice clearance remain open prior to a public v1.0 distribution.
+
+## M10 local AI foundation
+
+Branch: `feat/m10-local-ai-foundation`, base: `f92f400` (`origin/main`, PR #13 squash merge).
+
+Implemented:
+- Optional `[project.optional-dependencies].ai` group in `engine/pyproject.toml` (`pydantic`, `numpy`, `langchain-core`, `langgraph`, `faiss-cpu`, `sentence-transformers`, `fastapi`, `uvicorn`) keeping deterministic installs lightweight.
+- `engine/src/dependencywitness/ai/config.py`: `AIConfig` bounded defaults, `telemetry_enabled=False`, `allow_model_download=False`, and loopback-only URL validation.
+- `engine/src/dependencywitness/ai/exceptions.py`: explicit AI exception hierarchy.
+- `engine/src/dependencywitness/ai/models/provider.py` and `ollama.py`: provider-agnostic protocol and bounded loopback HTTP Ollama adapter (discovery, generation, strict error handling, no cloud fallback).
+- `engine/src/dependencywitness/ai/models/embeddings.py`: lazy download-gated `SentenceTransformerEmbeddings` and deterministic zero-dependency `LocalHashEmbeddings` test fallback (explicitly non-semantic).
+- `engine/src/dependencywitness/ai/storage/indexes.py`: versioned SQLite metadata store and FTS5 capability probe.
+- `engine/src/dependencywitness/ai/indexing/vector_store.py`: optional `FaissVectorStore` and persisted cosine `LocalVectorStore`.
+- CLI extensions in `engine/src/dependencywitness/cli.py`: `dependencywitness ai doctor` (`--strict` option) and `dependencywitness ai models`.
+- Updated `PLAN.md`, `AGENTS.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY.md`, and added `docs/ai/ARCHITECTURE.md` and `docs/ai/MODEL_SETUP.md`.
+- Tests: `engine/tests/test_ai_foundation.py` (6 tests).
+
+Local verification:
+- `uv --directory engine run ruff check src tests`: `All checks passed!`
+- `uv --directory engine run pytest -q tests/test_ai_foundation.py`: `6 passed in 0.44s`
+- `uv --directory engine lock --check`: `Resolved 123 packages in 1ms`
+
+Remaining:
+- Push `feat/m10-local-ai-foundation`, open PR, confirm CI passes, and leave merge to maintainer.
+- M11 (RAG ingestion, content-aware chunking, hybrid retrieval, and historical cutoff filtering) is next after merge.

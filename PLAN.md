@@ -18,7 +18,13 @@ Independent static React/TypeScript/Vite web application and Python CLI engine. 
 | M07 | Experiments | Explicit approval, isolated baseline and candidate, resource limits and provenance |
 | M08 | Advanced analysis | Evidence-backed migration metrics and impact graph |
 | M09 | Production readiness | Accessibility, security, performance and release checks |
-| M10 | Optional local AI | Evidence-grounded retrieval without required paid inference |
+| M10 | Local AI foundation | Optional `ai` deps, loopback Ollama provider, embeddings, SQLite metadata, FAISS/local vector store, `ai doctor` |
+| M11 | RAG ingestion and retrieval | Content-aware chunking, hashing, incremental indexing, semantic/keyword/hybrid retrieval, historical cutoff |
+| M12 | LangChain question answering | Prompt templates, retrieval chains, structured citations, conversation context |
+| M13 | LangGraph agentic investigations | Typed state, read-only tools, bounded retries, citation validation, SQLite checkpoints, cancellation & approval |
+| M14 | Local API and AI interface | Optional loopback FastAPI + SSE streaming + integrated React AI assistant workspace |
+| M15 | Advanced AI intelligence | Cross-repo RAG, historical RAG, failure/migration assistants, structured reports |
+| M16 | AI production readiness | Retrieval/citation/injection evaluations, benchmarks, licensing and offline verification |
 
 ## Initial tasks
 M00-T01: inspect repository and environment.

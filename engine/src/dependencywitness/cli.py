@@ -196,6 +196,89 @@ def experiment_run(
     typer.echo(f"Experiment recorded: {status}.")
 
 
+ai_app = typer.Typer(
+    help="Optional local AI, RAG and agentic investigation commands (requires --extra ai).",
+    no_args_is_help=True,
+)
+app.add_typer(ai_app, name="ai")
+
+_OPTIONAL_AI_MODULES = (
+    ("pydantic", "pydantic"),
+    ("numpy", "numpy"),
+    ("langchain_core", "langchain-core"),
+    ("langgraph", "langgraph"),
+    ("faiss", "faiss-cpu"),
+    ("sentence_transformers", "sentence-transformers"),
+    ("fastapi", "fastapi"),
+    ("uvicorn", "uvicorn"),
+)
+
+
+@ai_app.command("doctor")
+def ai_doctor(
+    strict: Annotated[
+        bool,
+        typer.Option(help="Exit non-zero if optional AI packages or Ollama are unavailable."),
+    ] = False,
+) -> None:
+    """Inspect local AI dependencies, SQLite FTS5 and Ollama availability."""
+    import importlib.util
+
+    from dependencywitness.ai.config import AIConfig
+    from dependencywitness.ai.models.ollama import OllamaProvider
+    from dependencywitness.ai.storage.indexes import supports_fts5
+
+    config = AIConfig.from_env()
+    missing: list[str] = []
+    typer.echo(f"Index directory: {config.index_dir}")
+    typer.echo(f"Ollama endpoint: {config.ollama_base_url}")
+    typer.echo(f"Embedding model: {config.embedding_model} (auto-download={config.allow_model_download})")
+    typer.echo(f"SQLite FTS5: {'available' if supports_fts5() else 'unavailable'}")
+    for module_name, package_name in _OPTIONAL_AI_MODULES:
+        present = importlib.util.find_spec(module_name) is not None
+        typer.echo(f"  {package_name}: {'installed' if present else 'missing'}")
+        if not present:
+            missing.append(package_name)
+    provider = OllamaProvider(
+        config.ollama_base_url,
+        timeout_seconds=min(config.request_timeout_seconds, 5),
+        max_response_bytes=config.max_response_bytes,
+    )
+    ollama_ok = provider.is_available()
+    typer.echo(f"Ollama server: {'reachable' if ollama_ok else 'unavailable'}")
+    if ollama_ok:
+        models = provider.list_models()
+        typer.echo(f"Installed Ollama models: {len(models)}")
+    if strict and (missing or not ollama_ok):
+        raise typer.Exit(1)
+
+
+@ai_app.command("models")
+def ai_models() -> None:
+    """List models installed in the configured loopback Ollama server."""
+    from dependencywitness.ai.config import AIConfig
+    from dependencywitness.ai.exceptions import ProviderUnavailableError
+    from dependencywitness.ai.models.ollama import OllamaProvider
+
+    config = AIConfig.from_env()
+    provider = OllamaProvider(
+        config.ollama_base_url,
+        timeout_seconds=config.request_timeout_seconds,
+        max_response_bytes=config.max_response_bytes,
+    )
+    try:
+        models = provider.list_models()
+    except ProviderUnavailableError as exc:
+        typer.echo(f"Local AI models unavailable: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    if not models:
+        typer.echo("No models installed in Ollama.")
+        return
+    for model in models:
+        size = f" ({model.parameter_size})" if model.parameter_size else ""
+        typer.echo(f"{model.name}{size}")
+
+
 @app.command()
 def investigate(
     repository: Path,
