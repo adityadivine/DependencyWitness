@@ -19,3 +19,5 @@ Run 52297261842 passed both jobs. Retrieved generated lockfiles from delimited b
 Added historical reference checks in both runtimes and mandatory experiment/snapshot links for verified findings. These are initial consistency checks, not proof of causality; full experimental classification and resource records remain pending. Tests and final CI verification pending.
 
 Added shared semantic regression fixture and tests for consistent references, missing repository and failed baseline. Root LICENSE was not found on branch; license and Pages gates remain open. Semantic fixture is intentionally a partial object for unit tests, not a valid interchange document.
+
+Added Apache-2.0 project license from SPDX license text and verified Pages eligibility and quotas against official documentation. Transitive dependency and competitor license audit remains open. No deployment enabled.
