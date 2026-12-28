@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { validateInvestigation, checkEvidenceReferences } from './contracts';
+import { validateInvestigation, checkEvidenceReferences, checkHistoricalReferences } from './contracts';
 import valid from '../../../packages/contracts/fixtures/valid-empty.json';
 import invalid from '../../../packages/contracts/fixtures/invalid-version.json';
 
@@ -11,4 +11,14 @@ test('rejects verified findings without experimental evidence', () => {
 
 test('detects dangling evidence references', () => {
   expect(checkEvidenceReferences({ evidence: [], findings: [{ id: 'f', evidenceIds: ['missing'] }] })).toEqual(['Unknown evidence ID: missing']);
+});
+
+import historical from '../../../packages/contracts/fixtures/semantic-reference-case.json';
+
+test('accepts consistent historical references', () => expect(checkHistoricalReferences(historical)).toEqual([]));
+test('rejects failed baseline and missing repository', () => {
+  const data = structuredClone(historical);
+  data.experiments[0]!.baseline.outcome = 'failed';
+  data.repositories = [];
+  expect(checkHistoricalReferences(data)).toEqual(['Unknown repository: repo', 'Invalid verified experiment: f']);
 });

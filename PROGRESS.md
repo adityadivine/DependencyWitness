@@ -17,3 +17,5 @@ Run 52297162859 completed successfully for commit 9fb3eb6: both web and engine j
 Run 52297261842 passed both jobs. Retrieved generated lockfiles from delimited base64 output, checked file headers, committed exact decoded contents and removed temporary export. CI now requires frozen pnpm and locked uv installations. Full license review and final locked CI verification pending.
 
 Added historical reference checks in both runtimes and mandatory experiment/snapshot links for verified findings. These are initial consistency checks, not proof of causality; full experimental classification and resource records remain pending. Tests and final CI verification pending.
+
+Added shared semantic regression fixture and tests for consistent references, missing repository and failed baseline. Root LICENSE was not found on branch; license and Pages gates remain open. Semantic fixture is intentionally a partial object for unit tests, not a valid interchange document.

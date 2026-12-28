@@ -6,6 +6,7 @@ from jsonschema import ValidationError
 
 from dependencywitness.contracts import (
     check_evidence_references,
+    check_historical_references,
     validate_investigation,
 )
 
@@ -26,3 +27,13 @@ def test_shared_fixtures():
 def test_dangling_evidence():
     data = {'evidence': [], 'findings': [{'id': 'f', 'evidenceIds': ['missing']}]}
     assert check_evidence_references(data) == ['Unknown evidence ID: missing']
+
+
+def test_historical_references():
+    data = read('fixtures/semantic-reference-case.json')
+    assert check_historical_references(data) == []
+    data['experiments'][0]['baseline']['outcome'] = 'failed'
+    data['repositories'] = []
+    assert check_historical_references(data) == [
+        'Unknown repository: repo', 'Invalid verified experiment: f'
+    ]

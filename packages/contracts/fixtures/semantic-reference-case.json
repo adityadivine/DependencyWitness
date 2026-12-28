@@ -1,0 +1,50 @@
+{
+  "evidence": [
+    {
+      "id": "base"
+    },
+    {
+      "id": "modified"
+    }
+  ],
+  "repositories": [
+    {
+      "id": "repo"
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "snap",
+      "repositoryId": "repo",
+      "evidenceId": "base"
+    }
+  ],
+  "experiments": [
+    {
+      "id": "exp",
+      "snapshotId": "snap",
+      "targetVersion": "1.0.0",
+      "baseline": {
+        "outcome": "passed",
+        "evidenceId": "base"
+      },
+      "modified": {
+        "outcome": "passed",
+        "evidenceId": "modified"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "f",
+      "status": "verified_compatible",
+      "release": "1.0.0",
+      "snapshotId": "snap",
+      "experimentId": "exp",
+      "evidenceIds": [
+        "base",
+        "modified"
+      ]
+    }
+  ]
+}
