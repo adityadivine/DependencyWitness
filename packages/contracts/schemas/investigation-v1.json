@@ -137,6 +137,16 @@
               "minLength": 1,
               "maxLength": 4096
             }
+          },
+          "experimentId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "snapshotId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
           }
         },
         "required": [
@@ -194,9 +204,19 @@
                 "evidenceIds": {
                   "minItems": 2,
                   "type": "array"
+                },
+                "experimentId": {
+                  "type": "string"
+                },
+                "snapshotId": {
+                  "type": "string"
                 }
               },
-              "type": "object"
+              "type": "object",
+              "required": [
+                "experimentId",
+                "snapshotId"
+              ]
             }
           }
         ]
