@@ -262,7 +262,7 @@ class CliRuntime:
             "--ulimit=nofile=1024:1024",
             "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777",
             "--mount",
-            f"type=bind,source={spec.workspace},target=/workspace,rw",
+            f"type=bind,source={spec.workspace},target=/workspace",
             "--workdir",
             "/workspace",
         ]

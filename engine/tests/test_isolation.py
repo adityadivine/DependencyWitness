@@ -131,3 +131,27 @@ def test_missing_runtime_refuses(monkeypatch):
         find_runtime("unsupported")
     with pytest.raises(IsolationError, match="runtime_unsupported"):
         CliRuntime("other", "other")
+
+
+def test_cli_runtime_mount_flag_omits_invalid_rw_field(tmp_path):
+    from dependencywitness.isolation import ContainerSpec, fixed_environment
+
+    runtime = CliRuntime("docker", "docker")
+    args = runtime._arguments(
+        ContainerSpec(
+            name="dw-mount-check",
+            image="node:22-alpine",
+            image_digest="sha256:" + "a" * 64,
+            argv=("node", "-e", "0"),
+            workspace=tmp_path,
+            env=fixed_environment("disabled"),
+            cpus=1.0,
+            memory_mb=512,
+            pids_limit=128,
+            timeout_seconds=10,
+            max_output_bytes=1024,
+        )
+    )
+    mount_arg = args[args.index("--mount") + 1]
+    assert mount_arg == f"type=bind,source={tmp_path},target=/workspace"
+    assert ",rw" not in mount_arg

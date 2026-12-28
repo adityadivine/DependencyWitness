@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: IMPLEMENTED AND TESTED (with deterministic FakeRuntime doubles) on feat/m07-isolated-experiments; live container runtime verification pending. M08 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: LIVE DOCKER VERIFIED on feat/m07-isolated-experiments (PR #11); awaiting maintainer review and merge. M08 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -151,7 +151,17 @@ Verification run on this host:
 - `uv --directory engine run pytest -q`: `72 passed in 36.65s` (uses deterministic `FakeRuntime` doubles; does not execute real containers).
 - `pnpm.cmd check` (using local `.corepack-bin`): ESLint passed, `tsc --noEmit` passed, Vitest `8 passed (46 tests)`, Vite production build succeeded (`dist/assets/index-DTaPbXqo.js`, 460.81 kB).
 
-Known limitations / remaining verification:
-- Neither `docker` nor `podman` is installed on this Windows host, so live container integration verification (`experiment preflight` / `experiment run` against a real container runtime) could NOT be executed here.
-- CI on `feat/m07-isolated-experiments` has not yet been run; push the branch and open a draft PR for review once authorized.
+Live Docker Desktop verification (`Docker Engine 29.10.2`, `desktop-linux`, `node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400`):
+- **Real bug caught and fixed**: `CliRuntime._arguments()` passed `type=bind,source=...,target=/workspace,rw` to `--mount`. Docker rejects `,rw` (`invalid field 'rw' must be a key=value pair`, exit code 125). Removed `,rw` (Docker bind mounts are read-write by default) and added a regression test in `engine/tests/test_isolation.py`.
+- **Environment note**: `engine/.venv/Scripts/python.exe` inside the earlier harness workspace carries an inherited Windows `Low Mandatory Level` integrity label, which blocks access to `\\.\pipe\dockerDesktopLinuxEngine`. Live Docker verification was therefore executed using the normal Medium-IL system Python (`Python 3.13`) with `PYTHONPATH=engine/src`.
+- **All 16 `strict-v1` isolation canary checks passed**: `runtime_available`, `image_digest_resolved`, `non_root_user`, `capabilities_dropped`, `no_new_privileges`, `read_only_rootfs`, `network_none`, `workspace_ownership`, `environment_isolation`, `no_docker_socket`, `memory_limit`, `cpu_limit`, `pids_limit`, `timeout_enforcement`, `container_cleanup`, `workspace_cleanup`.
+- **All 5 live synthetic Git end-to-end scenarios passed** (each schema-validated, reference-checked, original repo untouched, container & workspace cleanup `verified_absent`):
+  - `compatible` → `verified_compatible` (`baseline=passed`, `modified=passed`)
+  - `candidate_incompatible` → `verified_incompatible` (`baseline=passed`, `modified=failed`)
+  - `failed_baseline` → `inconclusive` (`baseline=failed`, `modified=not_run`)
+  - `timeout` → `inconclusive` (`baseline=timed_out`, `modified=not_run`)
+  - `cancelled` → `inconclusive` (`baseline=cancelled`, `modified=not_run`)
+
+Remaining:
+- Confirm updated CI passes on PR #11 (`feat/m07-isolated-experiments`), mark ready for review, and leave squash merge to the maintainer.
 - Untracked scratch files from the earlier harness session (`.corepack-bin/`, `.pnpm-check.log`, `engine/.tmp/`, `engine/dependencywitness-*.lock`, `engine/dependencywitness-preflight-*`, `engine/pytest-of-adity/`) are intentionally excluded from git commits.
