@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: acceptance checks passed on feat/m04-compatibility-matrix, PR #7 pending maintainer review and merge. M05 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: IN_PROGRESS on feat/m05-browser-investigations. M06 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -75,3 +75,20 @@ Next checkpoint: start M05 browser investigation persistence and import/export f
 Local verification passed with pinned pnpm check (lint, typecheck, 37 tests and production build). Playwright Chromium passed matrix keyboard focus and return, finding and version filtering, desktop/mobile rendering and CSV download using deterministic GitHub fixtures, plus live npm explorer and offline cache replay. The integrated live GitHub history check passed separately during development. A later local rerun timed out awaiting 20 snapshots, so the matrix probe was also verified independently of live GitHub.
 
 Implementation commit f178527 passed Foundation checks run 52307355854 and Browser explorer probe run 52307355723. Hosted Chromium passed live repository history and pagination, the matrix keyboard/filter/layout/CSV fixture, and live npm explorer with offline replay. The local engine Ruff check and all four Python tests passed using the locked environment.
+
+## M05 handoff
+
+Base: origin/main at b4acc86 (M04 squash merge). GitHub's PR read initially still reported PR #7 open, but the fetched main commit is titled M04: declared compatibility matrix (#7), and its tree exactly matches the verified PR head b472c54. Work continues only on feat/m05-browser-investigations.
+
+Implemented in the current batch:
+- Save the filtered M04 matrix as an investigation 1.0.0 artifact using the shared schema and reference checks. Store only the investigated package's declarations, explicit evidence gaps and source links/hashes. Limits are 3,000 findings, 2 MiB per artifact and 25 locally saved investigations.
+- IndexedDB library supports save, open, rename, delete with confirmation, and duplicate-ID protection. Browser library is under #/investigations. Download/import JSON, findings summary and release/manifest timeline are wired into the existing explorer.
+- The Chromium probe exercises the save/reload/rename/export/delete/import path from the matrix fixture. CI preview is mounted at /DependencyWitness/ to exercise project-subpath assets and hash routing. No deployment has been made.
+
+Remaining M05 acceptance work:
+- Record local and hosted verification results on the exact branch head. Review the version-1 IndexedDB upgrade path and add explicit reopening/upgrade and quota regression coverage; there was no earlier application database.
+- The example is currently a labeled explanatory preview. Finish a representative schema-valid synthetic report with a small timeline, and make saved finding details and their cited evidence accessible in the report.
+- Review import reference validation with the Python contract validator, verify user-facing file and storage errors in Chromium, and keep the PR in draft until all M05 gates pass.
+- Git commands for the next session: git status --short --branch, git log -3 --oneline. Test with corepack pnpm check and the Browser explorer probe. The current branch must stay off main. The maintainer alone reviews and squash merges milestone PRs.
+
+Handoff verification: corepack pnpm check passed lint, typecheck, 40 tests and production build. Local Chromium under /DependencyWitness/ passed matrix evidence/filter/CSV and saved investigation reload, rename, JSON export/import, deletion and example navigation, plus live npm and offline replay. The local handoff run omitted the separate live GitHub history block to keep the new fixture verification independent of the anonymous quota. The full hosted probe still runs that block.

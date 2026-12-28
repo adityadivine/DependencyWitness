@@ -1,9 +1,10 @@
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
+const previewUrl = process.env.DW_PREVIEW_URL ?? 'http://127.0.0.1:4173';
 const browser=await chromium.launch({headless:true});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
-  await page.goto('http://127.0.0.1:4173');
+  await page.goto(previewUrl);
   await page.getByRole('button',{name:'Explore package'}).click();
   await page.getByRole('heading',{name:'express',exact:true}).waitFor({timeout:30000});
   await page.getByRole('table').waitFor();
@@ -42,7 +43,7 @@ try {
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('History overflows the mobile viewport');
   console.log('Live GitHub CORS, exact-SHA manifest evidence, multi-repository history and mobile pagination passed');
   const matrixPage = await browser.newPage({viewport: {width: 390, height: 844}});
-  await matrixPage.goto('http://127.0.0.1:4173');
+  await matrixPage.goto(previewUrl);
   await matrixPage.getByRole('button', {name: 'Explore package'}).click();
   await matrixPage.getByRole('heading', {name: 'express', exact: true}).waitFor({timeout: 30000});
   const commits = ['a', 'b', 'c'].map(letter => ({
@@ -92,6 +93,32 @@ try {
   await matrixPage.setViewportSize({width: 1280, height: 900});
   await matrix.getByRole('columnheader', {name: '4.18.2'}).waitFor();
   console.log('Matrix range findings, keyboard evidence, filtering, responsive layout and CSV passed');
+  await matrix.getByRole('button', {name: 'Save filtered investigation'}).click();
+  await matrix.getByRole('link', {name: 'Open investigations'}).click();
+  await matrixPage.getByRole('heading', {name: 'Saved investigations'}).waitFor();
+  await matrixPage.reload();
+  await matrixPage.getByRole('button', {name: 'express', exact: true}).click();
+  const report = matrixPage.getByRole('region', {name: 'Investigation report'});
+  await report.getByRole('heading', {name: 'Timeline'}).waitFor();
+  await report.getByText('inconclusive · 1', {exact: true}).waitFor();
+  await report.getByLabel('Investigation name').fill('Browser round trip');
+  await report.getByRole('button', {name: 'Rename', exact: true}).click();
+  await report.getByRole('heading', {name: 'Browser round trip'}).waitFor();
+  const jsonDownload = matrixPage.waitForEvent('download');
+  await report.getByRole('button', {name: 'Export investigation JSON'}).click();
+  const json = await readFile(await (await jsonDownload).path());
+  const artifact = JSON.parse(json);
+  if (artifact.schemaVersion !== '1.0.0' || artifact.findings.length !== 1 ||
+      artifact.snapshots[0].commitSha !== commits[1].sha) throw new Error('Export lacked the filtered finding or exact commit');
+  await report.getByRole('button', {name: 'Delete investigation', exact: true}).click();
+  await report.getByRole('button', {name: 'Confirm delete'}).click();
+  await matrixPage.getByText('Investigation deleted.', {exact: true}).waitFor();
+  await matrixPage.getByLabel('Import investigation JSON').setInputFiles({name: 'investigation.json', mimeType: 'application/json', buffer: json});
+  await matrixPage.getByText('Investigation imported.', {exact: true}).waitFor();
+  await report.getByRole('heading', {name: 'Timeline'}).waitFor();
+  await matrixPage.getByRole('button', {name: 'Show example report'}).click();
+  await matrixPage.getByText(/Synthetic example/).waitFor();
+  console.log('Saved investigation reload, rename, JSON export/import, delete and example report passed');
   await matrixPage.close();
   await page.getByLabel('npm package name').fill('@types/node');
   await page.getByRole('button',{name:'Explore package'}).click();

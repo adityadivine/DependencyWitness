@@ -37,3 +37,9 @@
 .matrix-evidence dt{font-weight:600}
 .matrix-evidence dd{margin:0}
 @media(max-width:500px){.matrix tr th:first-child{min-width:132px;max-width:132px}.matrix-evidence dl{display:block}.matrix-evidence dd{margin-bottom:8px}}
+
+.investigation-list,.investigation-timeline{padding-left:24px}
+.investigation-list li,.investigation-timeline li{margin:6px 0;overflow-wrap:anywhere}
+.investigation-list small{color:#596475}
+.investigation-timeline details{margin:2px 0 8px}
+.investigation-list [aria-pressed=true]{outline:2px solid #5984bf;outline-offset:2px}
