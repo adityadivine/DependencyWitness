@@ -68,7 +68,10 @@ def store(
 
     from jsonschema import ValidationError
 
-    from dependencywitness.contracts import check_historical_references, validate_investigation
+    from dependencywitness.contracts import (
+        check_historical_references,
+        validate_investigation,
+    )
     from dependencywitness.storage import MAX_ARTIFACT_BYTES, StorageError, save
 
     try:
@@ -99,7 +102,10 @@ def restore(
 
     from jsonschema import ValidationError
 
-    from dependencywitness.contracts import check_historical_references, validate_investigation
+    from dependencywitness.contracts import (
+        check_historical_references,
+        validate_investigation,
+    )
     from dependencywitness.storage import StorageError, load
 
     try:
