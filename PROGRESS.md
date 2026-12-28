@@ -1,6 +1,6 @@
 # Progress
 
-M00–M16 + PR #21 (license/a11y) + PR #22–#24 (UI): MERGED on main at 6539f61. M17 audit & remediation: IN_PROGRESS on audit/m17-comprehensive-review.
+M00–M17 + PR #21 (license/a11y) + PR #22–#24 (UI) + PR #25 (audit): MERGED on main at ae798f9. M18/M19: IMPLEMENTED AND LOCALLY VERIFIED on feat/m18-m19-ai-workspace.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -334,3 +334,14 @@ Documented open gaps honestly:
 - `SentenceTransformerEmbeddings` / `FaissVectorStore` are lazy-only; `ollama` is not installed on this Windows host (`ENVIRONMENT_BLOCKED`).
 - React `#/ai` assistant workspace is not yet implemented (`LocalAIClient` only).
 - Local `SiteHeader.tsx` brand scroll-to-top tweak preserved uncommitted.
+
+## M18/M19 optional LangChain/LangGraph adapters and React AI workspace
+
+Branch: `feat/m18-m19-ai-workspace`, base: `ae798f9` (`origin/main`, PR #25 squash merge).
+
+Implemented:
+- `engine/src/dependencywitness/ai/adapters/langchain_adapter.py`: lazy `langchain-core` Document and `ChatPromptTemplate` adapter preserving untrusted evidence delimiters.
+- `engine/src/dependencywitness/ai/adapters/langgraph_adapter.py`: lazy compiled `langgraph.graph.StateGraph` adapter mirroring classify/plan/retrieve/conditional-retry/generate workflow.
+- `engine/tests/test_ai_adapters.py`: 2 deterministic tests covering missing optional dependency errors and message framing conversion.
+- `apps/web/src/features/ai/AIAssistant.tsx` (`#/ai` route) + `AIAssistant.test.tsx`: loopback connection status, memory-only session token, index/model/cutoff/question controls, cancellation, validated citations, invalid-citation warnings, and explicit setup instructions.
+- `apps/web/src/components/SiteHeader.tsx`: added **AI assistant** navigation link (preserving smooth scroll-to-top on brand logo click).

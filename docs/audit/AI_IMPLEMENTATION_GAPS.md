@@ -11,13 +11,13 @@ Honest inventory of what IS genuinely implemented vs what is optional/planned/mi
 | `Ollama` | N/A (HTTP) | YES (`ai/models/ollama.py`) | Mocked HTTP | `ENVIRONMENT_BLOCKED` (Ollama not installed locally) |
 | `SQLite FTS5` | stdlib | YES (`ai/indexing/keyword_store.py`) | YES (real FTS5) | `VERIFIED_COMPLETE` |
 | `Pydantic` | extra `ai` | NO (uses stdlib dataclasses) | N/A | `PARTIALLY_IMPLEMENTED` |
-| `langchain-core` | extra `ai` | NO (custom Python QA chain) | N/A | `MISSING` (direct integration) |
-| `langgraph` | extra `ai` | NO (custom Python state machine) | N/A | `MISSING` (direct integration) |
+| `langchain-core` | extra `ai` | Lazy (`ai/adapters/langchain_adapter.py`) | Refusal & message framing tested | `IMPLEMENTED_UNVERIFIED` |
+| `langgraph` | extra `ai` | Lazy (`ai/adapters/langgraph_adapter.py`) | Refusal tested | `IMPLEMENTED_UNVERIFIED` |
 | `sentence-transformers` | extra `ai` | Lazy (`ai/models/embeddings.py`) | Refusal tested; `LocalHashEmbeddings` used | `IMPLEMENTED_UNVERIFIED` |
 | `faiss-cpu` | extra `ai` | Lazy (`ai/indexing/vector_store.py`) | `LocalVectorStore` tested | `IMPLEMENTED_UNVERIFIED` |
 | `FastAPI` | extra `ai` | Lazy (`api/app.py`) | Security helpers & missing-dep tested | `PARTIALLY_IMPLEMENTED` |
 | `SSE` | stdlib | YES (`api/security.py`, `api/app.py`, `client.ts`) | Frame format & parser tested | `PARTIALLY_IMPLEMENTED` (buffered, not live-queued) |
-| React AI UI | N/A | NO (`client.ts` only) | `client.test.ts` only | `MISSING` |
+| React AI UI | N/A | YES (`apps/web/src/features/ai/AIAssistant.tsx`, `#/ai`) | `AIAssistant.test.tsx` + `client.test.ts` | `VERIFIED_COMPLETE` (offline-safe UI; live server requires local `ai serve`) |
 
 ## Key Gaps
 1. **Direct LangChain / LangGraph integration**: M12 and M13 implement equivalent custom Python pipelines so they work without heavy optional installs. If strict LangChain/LangGraph runtime execution is required, add optional adapter modules behind `--extra ai`.

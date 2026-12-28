@@ -3,13 +3,26 @@ import { ThemeToggle } from './ThemeToggle';
 export function SiteHeader({
   active,
 }: {
-  active: 'explorer' | 'investigations';
+  active: 'explorer' | 'investigations' | 'ai';
 }) {
   return (
     <header className="site-header">
       <div className="site-header-inner">
         <div className="site-header-main">
-          <a href="#/" className="brand-link" aria-label="DependencyWitness home">
+          <a
+            href="#/"
+            className="brand-link"
+            aria-label="DependencyWitness home"
+            onClick={() => {
+              const reduced =
+                window.matchMedia?.('(prefers-reduced-motion: reduce)')
+                  .matches ?? false;
+              window.scrollTo({
+                top: 0,
+                behavior: reduced ? 'auto' : 'smooth',
+              });
+            }}
+          >
             <svg
               width="20"
               height="20"
@@ -44,6 +57,13 @@ export function SiteHeader({
               aria-current={active === 'investigations' ? 'page' : undefined}
             >
               Saved investigations
+            </a>
+            <a
+              href="#/ai"
+              className={active === 'ai' ? 'nav-link active' : 'nav-link'}
+              aria-current={active === 'ai' ? 'page' : undefined}
+            >
+              AI assistant
             </a>
             <ThemeToggle />
           </nav>
