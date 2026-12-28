@@ -465,6 +465,74 @@ def ai_chat(
     typer.echo(json.dumps({"conversation_id": cid, **answer.to_dict()}, indent=2))
 
 
+@ai_app.command("investigate")
+def ai_investigate(
+    index_id: Annotated[str, typer.Option(help="Index identifier to investigate.")],
+    question: Annotated[str, typer.Option(help="Complex research question.")],
+    model: Annotated[str | None, typer.Option(help="Installed Ollama model name.")] = None,
+    index_dir: Annotated[Path | None, typer.Option(help="Local directory for AI index storage.")] = None,
+    cutoff: Annotated[str | None, typer.Option(help="ISO-8601 historical cutoff timestamp.")] = None,
+    use_hash_fallback: Annotated[
+        bool,
+        typer.Option(help="Use deterministic non-semantic hash vectorizer (offline testing only)."),
+    ] = False,
+) -> None:
+    """Run a bounded, checkpointed multi-step AI investigation."""
+    from dependencywitness.ai.agents.graph import run_investigation
+    from dependencywitness.ai.config import AIConfig
+    from dependencywitness.ai.exceptions import AIError
+    from dependencywitness.ai.indexing.index_manager import IndexManager
+    from dependencywitness.ai.models.embeddings import (
+        LocalHashEmbeddings,
+        SentenceTransformerEmbeddings,
+    )
+    from dependencywitness.ai.models.ollama import OllamaProvider
+    from dependencywitness.ai.storage.checkpoints import CheckpointStore
+
+    config = AIConfig.from_env()
+    selected_model = model or config.chat_model
+    if not selected_model:
+        typer.echo(
+            "AI investigate failed: select a local Ollama model with --model or DW_AI_CHAT_MODEL.",
+            err=True,
+        )
+        raise typer.Exit(1)
+    target_dir = index_dir or config.index_dir
+    embedder = (
+        LocalHashEmbeddings()
+        if use_hash_fallback
+        else SentenceTransformerEmbeddings(
+            config.embedding_model,
+            allow_download=config.allow_model_download,
+            batch_size=config.embedding_batch_size,
+        )
+    )
+    provider = OllamaProvider(
+        config.ollama_base_url,
+        timeout_seconds=config.request_timeout_seconds,
+        max_response_bytes=config.max_response_bytes,
+    )
+    try:
+        manager = IndexManager(target_dir, embedder)
+        checkpoints = CheckpointStore(target_dir / "metadata.sqlite")
+        state = run_investigation(
+            question=question,
+            index_id=index_id,
+            manager=manager,
+            provider=provider,
+            model=selected_model,
+            checkpoint_store=checkpoints,
+            cutoff_timestamp=cutoff,
+            max_iterations=config.agent_iterations,
+            max_tool_calls=config.max_tool_calls,
+            top_k=config.retrieved_chunks,
+        )
+    except (AIError, OSError, ValueError) as exc:
+        typer.echo(f"AI investigate failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(json.dumps(state.to_dict(), indent=2))
+
+
 @app.command()
 def investigate(
     repository: Path,
