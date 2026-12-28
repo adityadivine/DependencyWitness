@@ -8,7 +8,7 @@ export function SiteHeader({
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <div className="site-header-top">
+        <div className="site-header-main">
           <a href="#/" className="brand-link" aria-label="DependencyWitness home">
             <svg
               width="20"
@@ -28,48 +28,48 @@ export function SiteHeader({
             </svg>
             <span className="brand">DependencyWitness</span>
           </a>
-          <a
-            href="https://github.com/adityadivine/DependencyWitness"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="header-github-mobile"
-            aria-label="DependencyWitness repository on GitHub"
-          >
-            <img
-              src={`${import.meta.env.BASE_URL}github-dark.gif`}
-              alt=""
-              className="hero-mark-dark"
-              width={28}
-              height={28}
-            />
-            <img
-              src={`${import.meta.env.BASE_URL}github-light.gif`}
-              alt=""
-              className="hero-mark-light"
-              width={28}
-              height={28}
-            />
-          </a>
+          <nav className="site-nav" aria-label="Primary navigation">
+            <a
+              href="#/"
+              className={active === 'explorer' ? 'nav-link active' : 'nav-link'}
+              aria-current={active === 'explorer' ? 'page' : undefined}
+            >
+              Package explorer
+            </a>
+            <a
+              href="#/investigations"
+              className={
+                active === 'investigations' ? 'nav-link active' : 'nav-link'
+              }
+              aria-current={active === 'investigations' ? 'page' : undefined}
+            >
+              Saved investigations
+            </a>
+            <ThemeToggle />
+          </nav>
         </div>
-        <nav className="site-nav" aria-label="Primary navigation">
-          <a
-            href="#/"
-            className={active === 'explorer' ? 'nav-link active' : 'nav-link'}
-            aria-current={active === 'explorer' ? 'page' : undefined}
-          >
-            Package explorer
-          </a>
-          <a
-            href="#/investigations"
-            className={
-              active === 'investigations' ? 'nav-link active' : 'nav-link'
-            }
-            aria-current={active === 'investigations' ? 'page' : undefined}
-          >
-            Saved investigations
-          </a>
-          <ThemeToggle />
-        </nav>
+        <a
+          href="https://github.com/adityadivine/DependencyWitness"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="header-github-mobile"
+          aria-label="DependencyWitness repository on GitHub"
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}github-dark.gif`}
+            alt=""
+            className="hero-mark-dark"
+            width={64}
+            height={64}
+          />
+          <img
+            src={`${import.meta.env.BASE_URL}github-light.gif`}
+            alt=""
+            className="hero-mark-light"
+            width={64}
+            height={64}
+          />
+        </a>
       </div>
     </header>
   );

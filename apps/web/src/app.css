@@ -1329,11 +1329,13 @@ section[aria-label='Investigation report'] input,
   display: none;
 }
 
-.site-header-top {
+.site-header-main {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .header-github-mobile {
@@ -1349,8 +1351,8 @@ section[aria-label='Investigation report'] input,
 }
 
 .header-github-mobile img {
-  width: 28px;
-  height: 28px;
+  width: 64px;
+  height: 64px;
   object-fit: contain;
 }
 
@@ -1358,14 +1360,18 @@ section[aria-label='Investigation report'] input,
   .site-header-inner {
     height: auto;
     padding: 10px 16px;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 12px;
   }
-  .site-header-top {
-    width: 100%;
+  .site-header-main {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
   }
   .header-github-mobile {
     display: inline-flex;
+    align-self: center;
   }
   .hero-mark-link {
     display: none;
