@@ -9,7 +9,7 @@ from dependencywitness.history import history
 def investigate(repository: Path, package: str, manifest: str, limit: int) -> dict:
     now = datetime.now(UTC).isoformat()
     identity = str(uuid4())
-    url = f"urn:dependencywitness:local:{identity}"
+    url = f"https://local.invalid/investigations/{identity}"
     result = {
         "schemaVersion": "1.0.0", "id": identity, "createdAt": now,
         "package": {"ecosystem": "npm", "name": package},
@@ -18,7 +18,7 @@ def investigate(repository: Path, package: str, manifest: str, limit: int) -> di
     }
     for item in history(repository, manifest, limit, package):
         evidence_id = f"evidence:{item.sha}"
-        evidence = {"id": evidence_id, "sourceUrl": f"{url}:{item.sha}",
+        evidence = {"id": evidence_id, "sourceUrl": f"{url}/{item.sha}",
                     "retrievedAt": now, "commitSha": item.sha, "path": manifest}
         if item.digest:
             evidence["sha256"] = item.digest
