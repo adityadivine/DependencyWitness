@@ -30,3 +30,7 @@ Vite's contributor documentation describes external-package integration testing 
 
 ## Status
 M00 remains IN_PROGRESS. No live API probes, licensing audit or runtime tests have been completed in this research increment.
+
+## M02 live probe, 2026-12-28
+
+GitHub Actions run 52300288545 passed: express HTTP 200, 290 releases, 43 prereleases; @types/node HTTP 200, 2398 releases, 10 prereleases; both Access-Control-Allow-Origin: *. Missing package HTTP 404. Node fetch with explicit Origin verifies headers, not browser enforcement. Rate limiting is tested with mocks, not induced against the live service.
