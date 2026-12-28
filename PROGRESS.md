@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: IN_PROGRESS on feat/m03-repository-history, draft PR #6. M04 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: acceptance checks passed on feat/m03-repository-history, PR #6 pending maintainer review and merge. M04 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -58,6 +58,8 @@ Exact-commit evidence records repository, path, commit SHA, commit and retrieval
 
 D00-05 primary-source comparison and source terms are recorded in docs/RELATED_WORK.md and docs/DATA_SOURCES.md. M03 displays evidence on demand. Persistent investigations and artifact export are scheduled for M05.
 
-Next checkpoint: verify the browser probe and PR checks against the updated branch before closing D00-04 and marking M03 ready for review.
+Next checkpoint: start M04 from the merged main branch after the maintainer reviews and squash merges PR #6.
 
 Local verification passed: pinned pnpm check (lint, typecheck, 23 tests, production build), locked Python Ruff and pytest (4 tests), and Playwright with Chromium-based Edge at 1280px and 390px. The browser retrieved live Express and PillarJS Router histories, read exposed Link and rate-limit headers, checked exact-SHA provenance and SHA-256, appended an older page without replacing earlier evidence, and reran the npm explorer and offline replay. Rate-limit and malformed-response behavior are exercised with deterministic fixtures.
+
+Hosted verification passed for implementation commit 0863fe4. Foundation checks run 52305168955 passed both web and engine jobs. Browser explorer probe run 52305168981 passed the live GitHub and npm Chromium workflows. D00-04 and D00-05 are satisfied for the current retrieval and display scope. The maintainer's M09 dependency license audit deferral still applies.
