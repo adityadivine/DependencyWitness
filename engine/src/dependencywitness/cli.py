@@ -533,6 +533,42 @@ def ai_investigate(
     typer.echo(json.dumps(state.to_dict(), indent=2))
 
 
+@ai_app.command("serve")
+def ai_serve(
+    host: Annotated[str, typer.Option(help="Loopback bind host only.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(min=1, max=65535)] = 8765,
+    use_hash_fallback: Annotated[
+        bool,
+        typer.Option(help="Use deterministic non-semantic hash vectorizer (offline testing only)."),
+    ] = False,
+) -> None:
+    """Start the optional loopback-only local FastAPI service for AI features."""
+    from dependencywitness.ai.exceptions import AIError, OptionalDependencyError
+    from dependencywitness.api.app import create_app
+    from dependencywitness.api.security import (
+        generate_session_token,
+        validate_bind_host,
+    )
+
+    try:
+        bind_host = validate_bind_host(host)
+        token = generate_session_token()
+        api = create_app(session_token=token, use_hash_fallback=use_hash_fallback)
+        import uvicorn
+    except OptionalDependencyError as exc:
+        typer.echo(f"AI server unavailable: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    except ImportError as exc:
+        typer.echo("AI server unavailable: uvicorn is not installed. Run: uv sync --extra ai", err=True)
+        raise typer.Exit(1) from exc
+    except AIError as exc:
+        typer.echo(f"AI server refused: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"Starting loopback AI API at http://{bind_host}:{port}")
+    typer.echo(f"Session token (memory-only, do not commit): {token}")
+    uvicorn.run(api, host=bind_host, port=port, log_level="warning")
+
+
 @app.command()
 def investigate(
     repository: Path,
