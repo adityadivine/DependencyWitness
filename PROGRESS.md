@@ -35,3 +35,5 @@ Maintainer explicitly selected MIT instead of Apache-2.0 on 2026-12-28. Updated 
 Maintainer approved deferral of remaining D00-01 audit to M09. M01 engineering baseline passed; final MIT revision CI status: completed / success. Acceptance conditional on final CI; M02 next after merge.
 
 M02 in progress: npm adapter, release explorer, semantic version ordering and bounded single-package localStorage fallback implemented. Cached data explicitly marked stale. Live probes and CI pending; cache tests and comprehensive semver validation remain.
+
+M02 live probe 52300288545 passed; foundation checks 52300169850 passed. Added version search and 50-row pagination to bound rendered rows. Latest CI and actual browser verification pending.
