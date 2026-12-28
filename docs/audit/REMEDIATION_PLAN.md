@@ -12,4 +12,8 @@ Date: 2026-12-28
 ## Follow-Up Milestones (Post-Audit)
 - **M18 (AI Stack Fidelity)**: Add optional `langchain-core` / `langgraph` adapter implementations behind `--extra ai` and run live tests against a real local Ollama model + `all-MiniLM-L6-v2` + `faiss-cpu`.
 - **M19 (AI Product Completion)**: Implement the React `#/ai` assistant workspace (connection status, ephemeral session token, model selector, chat transcript, clickable citations, live SSE progress, approval/cancel controls) and wire raw repo/README/changelog/source-file ingestors.
-- **M20 (Live Streaming & Release)**: Upgrade `/api/v1/investigations/stream` to yield live events across a worker queue; perform manual screen-reader walkthrough and enable GitHub Pages deployment when maintainer approves.
+- **M20 (Live Streaming & Release)**: Upgrade `/api/v1/investigations/stream` to yield live events across a worker queue (**done**); perform manual screen-reader walkthrough and enable GitHub Pages deployment when maintainer approves.
+- **Completed in `feat/m20-ai-depth`**:
+  - Live queue-based SSE streaming in `POST /api/v1/investigations/stream` (worker thread + `asyncio.Queue`, early cancel registration, disconnect cancellation, safe sentinel delivery).
+  - Raw filesystem repository ingestion (`engine/src/dependencywitness/ai/ingestion/repository.py`) with CLI `ai index --repo` / `--path` support, symlink/traversal refusal, sensitive-file & build-dir exclusions, binary rejection, redaction, and byte/file caps.
+  - Dedicated read-only domain tools (`search_compatibility_tool`, `search_git_history_tool`, `search_github_evidence_tool`, `evaluate_package_semver_tool`) wired into `run_investigation()` in `engine/src/dependencywitness/ai/agents/graph.py`.

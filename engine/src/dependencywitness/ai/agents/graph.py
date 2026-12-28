@@ -7,6 +7,11 @@ from typing import Any
 from uuid import uuid4
 
 from dependencywitness.ai.agents.state import InvestigationState
+from dependencywitness.ai.agents.tools.domain_tools import (
+    search_compatibility_tool,
+    search_git_history_tool,
+    search_github_evidence_tool,
+)
 from dependencywitness.ai.agents.tools.evidence_tools import (
     deserialize_hit,
     search_evidence_tool,
@@ -129,32 +134,66 @@ def run_investigation(
             state.completed_steps.append("plan_investigation")
             checkpoint(state)
 
-        # Read-only retrieval steps.
-        retrieval_plan: list[tuple[str, str | None]] = (
-            [("retrieve_evidence", None)]
-            if state.query_kind == "simple"
-            else [
-                ("retrieve_findings", "finding"),
-                ("retrieve_experiments", "experiment"),
-                ("retrieve_manifests", "manifest"),
+        # Read-only retrieval steps using narrowly scoped domain tools.
+        if state.query_kind == "simple":
+            retrieval_plan: list[tuple[str, str, Callable[[], list[Any]]]] = [
+                (
+                    "retrieve_evidence",
+                    "search_evidence_tool",
+                    lambda: search_evidence_tool(
+                        manager,
+                        state.index_id,
+                        state.question,
+                        top_k=top_k,
+                        cutoff_timestamp=state.cutoff_timestamp,
+                    ),
+                )
             ]
-        )
-        for step_name, source_type in retrieval_plan:
+        else:
+            retrieval_plan = [
+                (
+                    "retrieve_findings",
+                    "search_compatibility_tool",
+                    lambda: search_compatibility_tool(
+                        manager,
+                        state.index_id,
+                        state.question,
+                        top_k=top_k,
+                        cutoff_timestamp=state.cutoff_timestamp,
+                    ),
+                ),
+                (
+                    "retrieve_experiments",
+                    "search_git_history_tool",
+                    lambda: search_git_history_tool(
+                        manager,
+                        state.index_id,
+                        state.question,
+                        top_k=top_k,
+                        cutoff_timestamp=state.cutoff_timestamp,
+                    ),
+                ),
+                (
+                    "retrieve_manifests",
+                    "search_github_evidence_tool",
+                    lambda: search_github_evidence_tool(
+                        manager,
+                        state.index_id,
+                        state.question,
+                        top_k=top_k,
+                        cutoff_timestamp=state.cutoff_timestamp,
+                    ),
+                ),
+            ]
+        for step_name, tool_name, runner in retrieval_plan:
             if step_name in state.completed_steps:
                 continue
             if cancelled():
                 return state
             if state.tool_calls >= state.max_tool_calls:
                 break
-            emit("tool_started", {"step": step_name, "source_type": source_type})
-            hits = search_evidence_tool(
-                manager,
-                state.index_id,
-                state.question,
-                top_k=top_k,
-                source_type=source_type,
-                cutoff_timestamp=state.cutoff_timestamp,
-            )
+            emit("tool_started", {"step": step_name, "tool": tool_name})
+            hits = runner()
             state.tool_calls += 1
             state.retrieved_evidence = _merge_evidence(
                 state.retrieved_evidence, [serialize_hit(hit) for hit in hits]
@@ -162,13 +201,13 @@ def run_investigation(
             state.tool_results.append(
                 {
                     "step": step_name,
-                    "source_type": source_type,
+                    "tool": tool_name,
                     "hits": len(hits),
                 }
             )
             state.completed_steps.append(step_name)
             checkpoint(state)
-            emit("tool_completed", {"step": step_name, "hits": len(hits)})
+            emit("tool_completed", {"step": step_name, "tool": tool_name, "hits": len(hits)})
 
         # Bounded evaluation & retry loop.
         while (
