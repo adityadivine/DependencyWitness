@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -27,7 +28,7 @@ class CheckpointStore:
         return conn
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS agent_checkpoints (
@@ -41,7 +42,7 @@ class CheckpointStore:
 
     def save(self, state: InvestigationState) -> None:
         now = _now_iso()
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO agent_checkpoints (
@@ -57,7 +58,7 @@ class CheckpointStore:
             )
 
     def load(self, investigation_id: str) -> InvestigationState | None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             row = conn.execute(
                 "SELECT state_json FROM agent_checkpoints WHERE investigation_id = ?",
                 (investigation_id,),
@@ -67,14 +68,14 @@ class CheckpointStore:
         return InvestigationState.from_dict(json.loads(row["state_json"]))
 
     def list_all(self) -> list[InvestigationState]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             rows = conn.execute(
                 "SELECT state_json FROM agent_checkpoints ORDER BY updated_at DESC"
             ).fetchall()
         return [InvestigationState.from_dict(json.loads(row["state_json"])) for row in rows]
 
     def delete(self, investigation_id: str) -> bool:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             cursor = conn.execute(
                 "DELETE FROM agent_checkpoints WHERE investigation_id = ?",
                 (investigation_id,),

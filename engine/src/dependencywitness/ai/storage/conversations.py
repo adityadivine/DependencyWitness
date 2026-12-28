@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -50,7 +51,7 @@ class ConversationStore:
         return conn
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS conversations (
@@ -86,7 +87,7 @@ class ConversationStore:
     ) -> ConversationRecord:
         cid = conversation_id or f"conv-{uuid4().hex[:12]}"
         now = _now_iso()
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute(
                 """
                 INSERT INTO conversations (
@@ -116,7 +117,7 @@ class ConversationStore:
         mid = f"msg-{uuid4().hex[:12]}"
         now = _now_iso()
         citation_list = citations or []
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute(
                 """
                 INSERT INTO messages (
@@ -148,7 +149,7 @@ class ConversationStore:
     def get_conversation(
         self, conversation_id: str
     ) -> tuple[ConversationRecord, list[MessageRecord]] | None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             row = conn.execute(
                 "SELECT * FROM conversations WHERE conversation_id = ?",
                 (conversation_id,),
@@ -189,7 +190,7 @@ class ConversationStore:
         return record, messages
 
     def list_conversations(self) -> list[ConversationRecord]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             rows = conn.execute(
                 "SELECT * FROM conversations ORDER BY updated_at DESC, conversation_id ASC"
             ).fetchall()
@@ -205,7 +206,7 @@ class ConversationStore:
         ]
 
     def delete_conversation(self, conversation_id: str) -> bool:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             cursor = conn.execute(
                 "DELETE FROM conversations WHERE conversation_id = ?",
                 (conversation_id,),

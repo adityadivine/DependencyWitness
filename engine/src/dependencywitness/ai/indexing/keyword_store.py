@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -44,7 +45,7 @@ class KeywordStore:
 
     def _init_db(self) -> None:
         try:
-            with self._connect() as conn:
+            with closing(self._connect()) as conn, conn:
                 conn.execute(
                     """
                     CREATE VIRTUAL TABLE IF NOT EXISTS chunks_fts USING fts5(
@@ -64,7 +65,7 @@ class KeywordStore:
         """Upsert ``(chunk_id, content, metadata)`` entries into FTS5."""
         if not rows:
             return
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.executemany(
                 "DELETE FROM chunks_fts WHERE chunk_id = ? AND index_id = ?",
                 [(chunk_id, index_id) for chunk_id, _, _ in rows],
@@ -86,7 +87,7 @@ class KeywordStore:
             )
 
     def delete_index(self, index_id: str) -> None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute("DELETE FROM chunks_fts WHERE index_id = ?", (index_id,))
 
     def search(
@@ -95,7 +96,7 @@ class KeywordStore:
         expression = sanitize_fts_query(query)
         if not expression or limit <= 0:
             return []
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             rows = conn.execute(
                 """
                 SELECT chunk_id, content, metadata_json, bm25(chunks_fts) AS rank
