@@ -171,6 +171,12 @@ try {
   await importData({...artifact,id:'quota-test'});
   await matrixPage.getByText('Investigation imported.',{exact:true}).waitFor();
   console.log('Report evidence, synthetic timeline, IndexedDB reopening and import failure recovery passed');
+  const localArtifact = JSON.parse(await readFile('local-investigation.json', 'utf8'));
+  await importData(localArtifact);
+  await matrixPage.getByText('Investigation imported.', {exact:true}).waitFor();
+  await report.getByRole('heading', {name:'Timeline'}).waitFor();
+  await report.getByText('untested · 1', {exact:true}).waitFor();
+  console.log('Actual Python CLI artifact imported into browser');
   await matrixPage.close();
   await page.getByLabel('npm package name').fill('@types/node');
   await page.getByRole('button',{name:'Explore package'}).click();

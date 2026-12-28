@@ -88,3 +88,13 @@ The browser and CLI are independent. See `packages/contracts/README.md` for the 
 ### Declared compatibility preview
 
 After retrieving repository history, compare each manifest declaration with up to 20 matching npm releases. Filter by repository, version or finding, then select a cell to inspect the exact manifest commit and registry source. Export filtered results with the original range, source links, timestamps and manifest hash. The matrix evaluates declared npm ranges. Runtime compatibility requires separate tests.
+
+### Local history investigation (M06 preview)
+
+From the engine directory:
+
+```sh
+uv run dependencywitness investigate /path/to/local/repo express --output investigation.json --schema ../packages/contracts/schemas/investigation-v1.json
+```
+
+Import the JSON in Saved investigations. The output must not already exist. The reader pins HEAD, follows the selected manifest path (not renames), and does not execute project code. Local source URNs are identifiers, not public links. Candidate releases and runtime compatibility are not evaluated.
