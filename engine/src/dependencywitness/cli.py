@@ -388,6 +388,83 @@ def ai_search(
         typer.echo(f"  {hit.content.splitlines()[0][:140]}")
 
 
+@ai_app.command("chat")
+def ai_chat(
+    index_id: Annotated[str, typer.Option(help="Index identifier to query.")],
+    question: Annotated[str, typer.Option(help="Natural-language investigation question.")],
+    model: Annotated[str | None, typer.Option(help="Installed Ollama model name.")] = None,
+    index_dir: Annotated[Path | None, typer.Option(help="Local directory for AI index storage.")] = None,
+    cutoff: Annotated[str | None, typer.Option(help="ISO-8601 historical cutoff timestamp.")] = None,
+    conversation_id: Annotated[str | None, typer.Option(help="Existing conversation id to append to.")] = None,
+    use_hash_fallback: Annotated[
+        bool,
+        typer.Option(help="Use deterministic non-semantic hash vectorizer (offline testing only)."),
+    ] = False,
+) -> None:
+    """Answer a question strictly grounded in indexed evidence via local Ollama."""
+    from dependencywitness.ai.chains.question_answering import build_rag_answer
+    from dependencywitness.ai.config import AIConfig
+    from dependencywitness.ai.exceptions import AIError
+    from dependencywitness.ai.indexing.index_manager import IndexManager
+    from dependencywitness.ai.models.embeddings import (
+        LocalHashEmbeddings,
+        SentenceTransformerEmbeddings,
+    )
+    from dependencywitness.ai.models.ollama import OllamaProvider
+    from dependencywitness.ai.retrieval.filters import RetrievalFilter
+    from dependencywitness.ai.storage.conversations import ConversationStore
+
+    config = AIConfig.from_env()
+    selected_model = model or config.chat_model
+    if not selected_model:
+        typer.echo(
+            "AI chat failed: select a local Ollama model with --model or DW_AI_CHAT_MODEL.",
+            err=True,
+        )
+        raise typer.Exit(1)
+    target_dir = index_dir or config.index_dir
+    embedder = (
+        LocalHashEmbeddings()
+        if use_hash_fallback
+        else SentenceTransformerEmbeddings(
+            config.embedding_model,
+            allow_download=config.allow_model_download,
+            batch_size=config.embedding_batch_size,
+        )
+    )
+    provider = OllamaProvider(
+        config.ollama_base_url,
+        timeout_seconds=config.request_timeout_seconds,
+        max_response_bytes=config.max_response_bytes,
+    )
+    try:
+        manager = IndexManager(target_dir, embedder)
+        hits = manager.search(
+            index_id,
+            question,
+            top_k=config.retrieved_chunks,
+            max_candidates=config.max_candidates,
+            retrieval_filter=RetrievalFilter(cutoff_timestamp=cutoff) if cutoff else None,
+        )
+        answer = build_rag_answer(question, hits, provider, selected_model)
+        store = ConversationStore(target_dir / "metadata.sqlite")
+        cid = conversation_id
+        if cid is None or store.get_conversation(cid) is None:
+            record = store.create_conversation(index_id, question, conversation_id=cid)
+            cid = record.conversation_id
+        store.append_message(cid, "user", question)
+        store.append_message(
+            cid,
+            "assistant",
+            answer.answer,
+            citations=[item.to_dict() for item in answer.citations],
+        )
+    except (AIError, OSError, ValueError) as exc:
+        typer.echo(f"AI chat failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(json.dumps({"conversation_id": cid, **answer.to_dict()}, indent=2))
+
+
 @app.command()
 def investigate(
     repository: Path,
