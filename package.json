@@ -10,6 +10,14 @@
     "dev": "pnpm --filter @dependencywitness/web dev",
     "build": "pnpm --filter @dependencywitness/web build",
     "typecheck": "pnpm --filter @dependencywitness/web typecheck",
-    "test": "pnpm --filter @dependencywitness/web test"
+    "test": "pnpm --filter @dependencywitness/web test",
+    "lint": "pnpm --filter @dependencywitness/web lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate:contracts": "pnpm --filter @dependencywitness/web test -- contracts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
   }
 }
