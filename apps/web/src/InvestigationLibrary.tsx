@@ -276,6 +276,49 @@ function InvestigationReport({ data }: { data: Investigation }) {
       ) : (
         <p>No findings recorded.</p>
       )}
+      {data.findings.slice(0, limit).map((finding) => (
+        <details key={finding.id}>
+          <summary>
+            {finding.repository} · {finding.release} ·{' '}
+            {finding.status.replaceAll('_', ' ')}
+          </summary>
+          <p>Method {finding.method}</p>
+          {finding.limitations.map((item, index) => (
+            <p key={index}>{item}</p>
+          ))}
+          <ul>
+            {finding.evidenceIds.map((id) => {
+              const source = evidence.get(id);
+              return (
+                <li key={id}>
+                  {source ? (
+                    <>
+                      {source.sourceUrl.startsWith('https://') ? (
+                        <a href={source.sourceUrl}>Source</a>
+                      ) : (
+                        <code>{source.sourceUrl}</code>
+                      )}{' '}
+                      · Retrieved {source.retrievedAt}
+                      {source.sha256 && (
+                        <div>
+                          SHA-256 <code>{source.sha256}</code>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    'Evidence unavailable'
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </details>
+      ))}
+      {data.findings.length > limit && (
+        <button type="button" onClick={() => setLimit(limit + 30)}>
+          Show more findings
+        </button>
+      )}
       <h3>Timeline</h3>
       {timeline.length ? (
         <ol className="investigation-timeline">

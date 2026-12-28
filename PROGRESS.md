@@ -92,3 +92,5 @@ Remaining M05 acceptance work:
 - Git commands for the next session: git status --short --branch, git log -3 --oneline. Test with corepack pnpm check and the Browser explorer probe. The current branch must stay off main. The maintainer alone reviews and squash merges milestone PRs.
 
 Handoff verification: corepack pnpm check passed lint, typecheck, 40 tests and production build. Local Chromium under /DependencyWitness/ passed matrix evidence/filter/CSV and saved investigation reload, rename, JSON export/import, deletion and example navigation, plus live npm and offline replay. The local handoff run omitted the separate live GitHub history block to keep the new fixture verification independent of the anonymous quota. The full hosted probe still runs that block.
+
+M05 continuation: hosted Foundation checks 52309489202 and browser probe 52309489280 passed on 890b711. Saved reports now expose each finding, its limitations and cited source evidence. Local pnpm check passed all 40 tests and build after this change. The finding details still need browser verification. The synthetic example, storage migration/quota cases and cross-runtime import validation remain open.
