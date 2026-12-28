@@ -45,3 +45,5 @@ Browser run 52300715006 reached live Express and scoped package results and vers
 ## M02 acceptance
 
 COMPLETED: M02-T01, M02-T02, M02-T03 initial package explorer scope. D00-03 live registry probe 52301128576, browser probe 52301128509 and foundation checks 52301128430 passed. Offline replay verified with forced network failure. Screenshot generated, visual review pending. Cache holds one package; timeout fallback and broader semver edge cases remain improvements. Next execution checkpoint: M03-T01 GitHub historical manifest adapter, after merge.
+
+M03 in progress: exact SHA manifest adapter, bounded repository history UI and observed dependency changes implemented. CI and live GitHub verification pending. Initial UI retrieves at most 10 snapshots per investigation, one repository at a time; no runtime compatibility claims.
