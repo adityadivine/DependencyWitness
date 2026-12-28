@@ -23,3 +23,5 @@ Added shared semantic regression fixture and tests for consistent references, mi
 Added Apache-2.0 project license from SPDX license text and verified Pages eligibility and quotas against official documentation. Transitive dependency and competitor license audit remains open. No deployment enabled.
 
 CI run 52298015243 passed on 3f19a52, including locked installs and semantic tests. Added automated license inventories; audit review remains pending. M01 remains IN_PROGRESS pending D00-01.
+
+Verified pinned LICENSE files for revdeps, git-pkgs and deps.dev. Dependency inventory review and preliminary bibliography verification remain pending.
