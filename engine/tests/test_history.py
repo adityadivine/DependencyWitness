@@ -54,6 +54,19 @@ def test_history(tmp_path):
     assert runner.invoke(app, args).exit_code == 1
     assert output.read_bytes() == original
 
+    database = tmp_path / "investigations.sqlite"
+    store_args = ["store", str(output), str(database), "--schema", str(schema)]
+    result = runner.invoke(app, store_args)
+    assert result.exit_code == 0, result.output
+    assert runner.invoke(app, store_args).exit_code == 1
+    restored = tmp_path / "restored.json"
+    restore_args = ["restore", str(database), artifact["id"], "--output", str(restored),
+                    "--schema", str(schema)]
+    result = runner.invoke(app, restore_args)
+    assert result.exit_code == 0, result.output
+    assert restored.read_bytes() == original
+    assert runner.invoke(app, restore_args).exit_code == 1
+
 
 def test_history_ignores_worktree_and_bounds_blobs(tmp_path):
     def git(*args):

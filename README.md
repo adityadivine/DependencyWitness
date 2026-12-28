@@ -98,3 +98,14 @@ uv run dependencywitness investigate /path/to/local/repo express --output invest
 ```
 
 Import the JSON in Saved investigations. The output must not already exist. The reader pins HEAD, follows the selected manifest path (not renames), and does not execute project code. Local source URNs are identifiers, not public links. Candidate releases and runtime compatibility are not evaluated.
+
+### Local investigation persistence
+
+From the `engine` directory, store a previously exported investigation and restore it by its JSON `id`:
+
+```sh
+uv run dependencywitness store investigation.json investigations.sqlite --schema ../packages/contracts/schemas/investigation-v1.json
+uv run dependencywitness restore investigations.sqlite INVESTIGATION_ID --output restored.json --schema ../packages/contracts/schemas/investigation-v1.json
+```
+
+Storage is local, optional, and does not overwrite existing investigation IDs or export files. Local evidence URLs use the reserved `.invalid` domain and are identifiers, not remotely accessible sources. History analysis does not execute repository code or evaluate runtime compatibility.
