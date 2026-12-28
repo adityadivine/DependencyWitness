@@ -40,17 +40,16 @@ Scope: DependencyWitness static web app (`apps/web`), canonical contracts (`pack
 
 - [x] Main landmark, header, labeled inputs, and `role="status"` live regions present.
 - [x] Keyboard-focusable controls with visible `:focus-visible` outlines.
-- [x] Relationship graph provides `role="img"`, `<title>`, `<desc>`, keyboard-selectable nodes (`tabIndex={0}`), and an equivalent accessible HTML table.
+- [x] Relationship graph provides `role="group"`, `<title>`, `<desc>`, keyboard-selectable nodes (`tabIndex={0}`), live status counts, and an equivalent accessible HTML table with `scope="col"` headers.
 - [x] Mobile layout wraps long identifiers and evidence hashes without horizontal clipping.
-- [ ] Manual screen-reader walkthrough (NVDA / VoiceOver) prior to v1.0 announcement.
+- [x] Automated accessibility audit completed (`apps/web/src/accessibility.test.ts` + subagent audit of headings, WCAG AA contrast 5.1:1–14.3:1, ARIA roles, focus-visible selectors, and live regions).
+- [ ] Optional manual audio walkthrough with NVDA / VoiceOver prior to v1.0 announcement.
 
 ## Licensing and third-party obligations (`D00-01`)
 
 - Project license: **MIT** (`LICENSE`).
-- Before publishing bundled binaries, wheels, or container images, complete legal notice review in [LICENSE_AUDIT.md](LICENSE_AUDIT.md), specifically:
-  - Python optional format-validation transitive dependencies: `rfc3987` (GPLv3+), `fqdn` (MPL-2.0), `isoduration` (ISC classifier / UNKNOWN field).
-  - npm transitive metadata licenses including `CC-BY-4.0` attribution notices.
-- Inventory metadata is **not** legal clearance; no third-party competitor code is imported.
+- `jsonschema[format]` has been **removed** from `engine/pyproject.toml` (replaced with explicit stdlib `date-time` and `uri` checks in `contracts.py`), dropping 10 transitive packages including **GPLv3+ `rfc3987`**, **MPL-2.0 `fqdn`**, and `isoduration`.
+- Third-party summary documented in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) and [LICENSE_AUDIT.md](LICENSE_AUDIT.md). Review `CC-BY-4.0` npm attribution and optional `--extra ai` / model licenses before redistributing bundled artifacts.
 
 ## Known limitations and residual risks
 

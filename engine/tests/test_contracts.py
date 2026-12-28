@@ -67,3 +67,16 @@ def test_experiment_schema_rejects_unsafe_or_incomplete_records():
     broken['experiments'][0]['baseline']['commandResults'][0]['status'] = 'invented'
     with pytest.raises(ValidationError):
         validate_investigation(broken, schema)
+
+
+def test_format_checker_rejects_invalid_datetime_and_uri():
+    schema = read('schemas/investigation-v1.json')
+    data = read('fixtures/valid-experiment.json')
+    bad_dt = json.loads(json.dumps(data))
+    bad_dt['createdAt'] = 'not-a-timestamp'
+    with pytest.raises(ValidationError):
+        validate_investigation(bad_dt, schema)
+    bad_uri = json.loads(json.dumps(data))
+    bad_uri['evidence'][0]['sourceUrl'] = 'not a uri'
+    with pytest.raises(ValidationError):
+        validate_investigation(bad_uri, schema)

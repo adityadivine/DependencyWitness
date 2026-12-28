@@ -95,13 +95,17 @@ export function RelationshipGraph({ data }: { data: Investigation }) {
           {viewMode === 'both' ? 'Show table only' : 'Show diagram and table'}
         </button>
       </div>
+      <p role="status" className="graph-status">
+        Showing {visibleNodes.length} node(s) and {visibleEdges.length}{' '}
+        relationship(s).
+      </p>
 
       {viewMode === 'both' && visibleNodes.length > 0 && (
         <div className="graph-canvas-wrap">
           <svg
             className="graph-svg"
             viewBox={`0 0 ${graph.width} ${graph.height}`}
-            role="img"
+            role="group"
             aria-label={`Relationship graph with ${visibleNodes.length} nodes and ${visibleEdges.length} relationships`}
           >
             <title>DependencyWitness investigation relationship graph</title>
@@ -195,7 +199,12 @@ export function RelationshipGraph({ data }: { data: Investigation }) {
                     {source ? (
                       <>
                         {source.sourceUrl.startsWith('https://') ? (
-                          <a href={source.sourceUrl}>Source</a>
+                          <a
+                            href={source.sourceUrl}
+                            aria-label={`Source evidence ${id} for ${selectedNode.label}`}
+                          >
+                            Source
+                          </a>
                         ) : (
                           <code>{source.sourceUrl}</code>
                         )}{' '}
@@ -216,15 +225,20 @@ export function RelationshipGraph({ data }: { data: Investigation }) {
       {visibleNodes.length === 0 ? (
         <p>No nodes match the selected filter.</p>
       ) : (
-        <div className="table">
+        <div
+          className="table"
+          role="region"
+          tabIndex={0}
+          aria-label="Accessible relationship graph table"
+        >
           <table>
             <thead>
               <tr>
-                <th>Node</th>
-                <th>Type</th>
-                <th>Detail</th>
-                <th>Connected</th>
-                <th>Evidence</th>
+                <th scope="col">Node</th>
+                <th scope="col">Type</th>
+                <th scope="col">Detail</th>
+                <th scope="col">Connected</th>
+                <th scope="col">Evidence</th>
               </tr>
             </thead>
             <tbody>

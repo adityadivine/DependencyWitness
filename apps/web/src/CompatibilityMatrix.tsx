@@ -221,11 +221,13 @@ export function CompatibilityMatrix({
           {saving ? 'Saving…' : 'Save filtered investigation'}
         </button>
       </div>
-      {saveStatus && (
-        <p role="status">
-          {saveStatus} <a href="#/investigations">Open investigations</a>
-        </p>
-      )}
+      <p role="status">
+        {saveStatus && (
+          <>
+            {saveStatus} <a href="#/investigations">Open investigations</a>
+          </>
+        )}
+      </p>
       {saveError && <p role="alert">{saveError}</p>}
       <p role="status">
         {findings.length} declaration rows · {releases.length} of{' '}
@@ -311,7 +313,10 @@ export function CompatibilityMatrix({
                               {statusLabels[findingStatus]}
                             </button>
                           ) : (
-                            <span aria-label="Filtered out">—</span>
+                            <>
+                              <span aria-hidden="true">—</span>
+                              <span className="sr-only">Filtered out</span>
+                            </>
                           )}
                         </td>
                       );

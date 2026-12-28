@@ -80,11 +80,13 @@ test('RelationshipGraph exposes SVG semantics, keyboard focus and table alternat
   const html = renderToStaticMarkup(
     createElement(RelationshipGraph, { data: sample }),
   );
-  expect(html).toContain('role="img"');
+  expect(html).toContain('role="group"');
   expect(html).toContain('<title>');
   expect(html).toContain('<desc>');
   expect(html).toContain('tabindex="0"');
   expect(html).toContain('role="button"');
+  expect(html).toContain('role="region"');
+  expect(html).toContain('scope="col"');
   expect(html).toContain('Accessible graph table');
   expect(html).toContain('<table');
 });
