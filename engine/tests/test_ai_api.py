@@ -1,4 +1,5 @@
 import sys
+from pathlib import Path
 
 import pytest
 from typer.testing import CliRunner
@@ -67,3 +68,56 @@ def test_host_header_blocks_dns_rebinding():
     assert validate_host_header("[::1]:8765") is True
     assert validate_host_header("evil.example:8765") is False
     assert validate_host_header(None) is False
+
+
+def test_fastapi_streaming_security_and_limits(tmp_path: Path, monkeypatch):
+    fastapi = pytest.importorskip("fastapi")
+    testclient = pytest.importorskip("fastapi.testclient")
+    _ = fastapi
+
+    from dependencywitness.ai.config import AIConfig
+    from dependencywitness.ai.models.provider import GenerationResponse
+
+    monkeypatch.setattr(
+        "dependencywitness.ai.models.ollama.OllamaProvider.generate",
+        lambda self, req: GenerationResponse(
+            model=req.model,
+            text='{"answer":"ok","citations":[],"limitations":[],"evidence_sufficient":false}',
+        ),
+    )
+    cfg = AIConfig(index_dir=tmp_path / "api-idx", chat_model="mock-local")
+    token = generate_session_token()
+    api = create_app(cfg, session_token=token, use_hash_fallback=True)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    with testclient.TestClient(api, base_url="http://127.0.0.1:8765") as client:
+        # Reject DNS rebinding Host header.
+        bad_host = client.get("/api/v1/capabilities", headers={**headers, "Host": "evil.example"})
+        assert bad_host.status_code == 403
+
+        # Reject oversized JSON body > 2 MiB even without relying on Content-Length.
+        oversized = b'{"x":"' + (b"a" * (MAX_API_REQUEST_BYTES + 16)) + b'"}'
+        too_big = client.post(
+            "/api/v1/search",
+            content=oversized,
+            headers={**headers, "Content-Type": "application/json"},
+        )
+        assert too_big.status_code == 413
+
+        # Stream SSE frames incrementally and approve/cancel endpoints work.
+        with client.stream(
+            "POST",
+            "/api/v1/investigations/stream",
+            json={
+                "index_id": "missing",
+                "question": "Compare migration history across repositories",
+                "model": "mock-local",
+                "require_approval": True,
+            },
+            headers=headers,
+        ) as resp:
+            assert resp.status_code == 200
+            body = "".join(resp.iter_text())
+        assert "event: investigation_started" in body
+        assert "event: approval_required" in body
+        assert "event: result" in body

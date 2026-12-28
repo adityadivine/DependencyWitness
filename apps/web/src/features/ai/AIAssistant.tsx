@@ -2,7 +2,38 @@ import { useRef, useState } from 'react';
 import { SiteFooter } from '../../components/SiteFooter';
 import { SiteHeader } from '../../components/SiteHeader';
 import { LocalAIClient } from './client';
-import type { AIGroundedAnswer, LocalAIHealth } from './types';
+import type { AIGroundedAnswer, LocalAIHealth, SSEEvent } from './types';
+
+function formatActivityLabel(item: SSEEvent): string {
+  const tool = typeof item.data.tool === 'string' ? item.data.tool : '';
+  const step = typeof item.data.step === 'string' ? item.data.step : '';
+  if (item.event === 'tool_started') {
+    return `Started ${tool || step || 'tool'}${step && tool ? ` (${step})` : ''}`;
+  }
+  if (item.event === 'tool_completed') {
+    const hits =
+      typeof item.data.hits === 'number' ? ` · ${item.data.hits} hit(s)` : '';
+    const satisfies =
+      typeof item.data.satisfies === 'boolean'
+        ? ` · satisfies=${String(item.data.satisfies)}`
+        : '';
+    return `Completed ${tool || step || 'tool'}${hits}${satisfies}`;
+  }
+  if (item.event === 'evidence_evaluated') {
+    const count =
+      typeof item.data.count === 'number' ? item.data.count : 0;
+    return `Evaluated evidence · ${count} chunk(s)`;
+  }
+  if (item.event === 'approval_required') return 'Awaiting human approval';
+  if (item.event === 'investigation_started') return 'Investigation started';
+  if (item.event === 'investigation_completed') return 'Investigation completed';
+  if (item.event === 'investigation_cancelled') return 'Investigation cancelled';
+  if (item.event === 'investigation_failed') {
+    const err = typeof item.data.error === 'string' ? item.data.error : 'error';
+    return `Investigation failed (${err})`;
+  }
+  return item.event;
+}
 
 export function AIAssistant() {
   const [engineUrl, setEngineUrl] = useState('http://127.0.0.1:8765');
@@ -18,6 +49,7 @@ export function AIAssistant() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [answer, setAnswer] = useState<AIGroundedAnswer | null>(null);
+  const [activity, setActivity] = useState<SSEEvent[]>([]);
   const requestRef = useRef<AbortController | null>(null);
 
   async function checkConnection() {
@@ -47,6 +79,7 @@ export function AIAssistant() {
     setLoading(true);
     setError('');
     setAnswer(null);
+    setActivity([]);
     try {
       const client = new LocalAIClient(engineUrl, sessionToken || null);
       const result = await client.chat(
@@ -67,6 +100,55 @@ export function AIAssistant() {
             : err instanceof Error
               ? err.message
               : 'AI query failed.',
+        );
+      }
+    } finally {
+      if (requestRef.current === controller) setLoading(false);
+    }
+  }
+
+  async function runStreamedInvestigation() {
+    if (!indexId.trim() || !model.trim() || !question.trim()) {
+      setError('Index ID, model, and question are required.');
+      return;
+    }
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setLoading(true);
+    setError('');
+    setAnswer(null);
+    setActivity([]);
+    try {
+      const client = new LocalAIClient(engineUrl, sessionToken || null);
+      await client.streamInvestigation(
+        {
+          index_id: indexId.trim(),
+          question: question.trim(),
+          model: model.trim(),
+          ...(cutoff.trim() ? { cutoff_timestamp: cutoff.trim() } : {}),
+        },
+        (frame) => {
+          if (requestRef.current !== controller) return;
+          if (frame.event === 'result') {
+            const rawAnswer = frame.data.answer;
+            if (rawAnswer && typeof rawAnswer === 'object') {
+              setAnswer(rawAnswer as AIGroundedAnswer);
+            }
+          } else {
+            setActivity((prev) => [...prev, frame]);
+          }
+        },
+        controller.signal,
+      );
+    } catch (err) {
+      if (requestRef.current === controller) {
+        setError(
+          controller.signal.aborted
+            ? 'Investigation cancelled.'
+            : err instanceof Error
+              ? err.message
+              : 'Streamed investigation failed.',
         );
       }
     } finally {
@@ -184,6 +266,16 @@ export function AIAssistant() {
                   Cancel
                 </button>
               )}
+              <button
+                type="button"
+                className="btn-secondary"
+                disabled={loading}
+                onClick={() => {
+                  void runStreamedInvestigation();
+                }}
+              >
+                {loading ? 'Streaming…' : 'Run investigation'}
+              </button>
               <button type="submit" disabled={loading}>
                 {loading ? 'Querying…' : 'Ask assistant'}
               </button>
@@ -191,6 +283,22 @@ export function AIAssistant() {
           </form>
           <p role="status">{loading ? 'Waiting for local AI engine…' : ''}</p>
           {error && <p role="alert">{error}</p>}
+
+          {activity.length > 0 && (
+            <section
+              className="matrix-evidence"
+              aria-label="Investigation tool activity"
+            >
+              <h3>Tool activity</h3>
+              <ol>
+                {activity.map((item, idx) => (
+                  <li key={`${item.event}-${idx}`}>
+                    {formatActivityLabel(item)}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
           {answer && (
             <article className="matrix-evidence" aria-label="Grounded AI answer">

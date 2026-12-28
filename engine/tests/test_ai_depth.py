@@ -177,3 +177,27 @@ def test_domain_tools_and_complex_graph_tool_wiring(tmp_path: Path):
     }
     started_tools = {e["tool"] for e in events if e["event"] == "tool_started"}
     assert started_tools == tool_names
+
+
+def test_graph_invokes_semver_tool_when_version_and_range_present(tmp_path: Path):
+    manager = IndexManager(tmp_path / "semver-idx", LocalHashEmbeddings())
+    doc = make_document(
+        document_id="d-semver",
+        content="express package manifest declaration ^4.17.1",
+        source_type="manifest",
+        investigation_id="inv-s",
+    )
+    assert doc is not None
+    manager.index_documents("idx-semver", "inv-s", [doc])
+
+    state = run_investigation(
+        question="Does express 4.19.2 satisfy ^4.17.1 in this migration?",
+        index_id="idx-semver",
+        manager=manager,
+        provider=_MockProvider(),
+        model="mock-local",
+    )
+    assert state.status == "completed"
+    semver_results = [r for r in state.tool_results if r["tool"] == "evaluate_package_semver_tool"]
+    assert len(semver_results) == 1
+    assert semver_results[0]["result"]["satisfies"] is True

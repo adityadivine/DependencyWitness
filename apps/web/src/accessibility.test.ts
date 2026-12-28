@@ -100,3 +100,85 @@ test('AnalysisPanel renders labeled region and explicit limitation text', () => 
   expect(html).toContain('Declared compatibility reflects semver range satisfaction only');
   expect(html).toContain('No verified isolated runtime experiment findings');
 });
+
+function parseVars(block: string): Record<string, string> {
+  const vars: Record<string, string> = {};
+  for (const match of block.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+    const key = match[1];
+    const val = match[2];
+    if (key && val) vars[key] = val.trim();
+  }
+  return vars;
+}
+
+function relativeLuminance(hex: string): number {
+  const clean = hex.replace('#', '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  const lin = (c: number) =>
+    c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(fg: string, bg: string): number {
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+test('Light and dark theme tokens satisfy WCAG AA 4.5:1 text contrast', async () => {
+  const fsModule = 'node:fs';
+  const { readFileSync } = (await import(/* @vite-ignore */ fsModule)) as {
+    readFileSync: (path: URL, encoding: string) => string;
+  };
+  const appCss = readFileSync(new URL('./app.css', import.meta.url), 'utf8');
+  const rootMatch = appCss.match(/:root\s*\{([\s\S]*?)\}/);
+  const darkMatch = appCss.match(/\[data-theme='dark'\]\s*\{([\s\S]*?)\}/);
+  expect(rootMatch).not.toBeNull();
+  expect(darkMatch).not.toBeNull();
+
+  const light = parseVars(rootMatch?.[1] ?? '');
+  const dark = { ...light, ...parseVars(darkMatch?.[1] ?? '') };
+
+  const pairs: Array<[string, string]> = [
+    ['--ink-primary', '--bg-canvas'],
+    ['--ink-primary', '--bg-surface'],
+    ['--ink-secondary', '--bg-canvas'],
+    ['--ink-secondary', '--bg-surface'],
+    ['--ink-muted', '--bg-surface'],
+    ['--btn-primary-ink', '--btn-primary-bg'],
+    ['--btn-primary-ink', '--btn-primary-bg-hover'],
+    ['--btn-secondary-ink', '--btn-secondary-bg'],
+    ['--btn-secondary-ink', '--btn-secondary-bg-hover'],
+    ['--link', '--bg-surface'],
+    ['--ok-ink', '--ok-bg'],
+    ['--err-ink', '--err-bg'],
+    ['--warn-ink', '--warn-bg'],
+    ['--info-ink', '--info-bg'],
+  ];
+
+  for (const [themeName, vars] of [
+    ['light', light],
+    ['dark', dark],
+  ] as const) {
+    for (const [fgVar, bgVar] of pairs) {
+      const fg = vars[fgVar] ?? '';
+      const bg = vars[bgVar] ?? '';
+      expect(fg, `${themeName} missing ${fgVar}`).toMatch(/^#[0-9a-f]{3,6}$/i);
+      expect(bg, `${themeName} missing ${bgVar}`).toMatch(/^#[0-9a-f]{3,6}$/i);
+      const ratio = contrastRatio(fg, bg);
+      expect(
+        ratio,
+        `${themeName} ${fgVar} (${fg}) on ${bgVar} (${bg}) contrast ${ratio.toFixed(2)} < 4.5`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});

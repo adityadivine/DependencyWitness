@@ -9,6 +9,7 @@ test('AIAssistant renders loopback connection controls, memory-only token notice
   expect(html).toContain('memory only');
   expect(html).toContain('uv sync --extra ai');
   expect(html).toContain('Check connection');
+  expect(html).toContain('Run investigation');
   expect(html).toContain('Ask assistant');
   expect(html).toContain('role="status"');
 });
