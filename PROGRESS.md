@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: IN_PROGRESS on feat/m04-compatibility-matrix. M05 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: acceptance checks passed on feat/m04-compatibility-matrix, PR #7 pending maintainer review and merge. M05 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -70,6 +70,8 @@ Implemented npm semver range evaluation over the manifest snapshots retrieved by
 
 The matrix compares declarations directly with candidate versions, including versions published after the commit. It does not model resolution, lockfiles, transitive dependencies or runtime behavior. CSV values beginning with spreadsheet formula prefixes are escaped. Non-semver references and declarations over 2,048 characters are unsupported. Analysis stays in memory and the investigation schema is unchanged.
 
-Next checkpoint: finish browser and CI verification of M04 and hand the milestone PR to the maintainer for squash merge.
+Next checkpoint: start M05 browser investigation persistence and import/export from merged main after the maintainer squash merges PR #7.
 
 Local verification passed with pinned pnpm check (lint, typecheck, 37 tests and production build). Playwright Chromium passed matrix keyboard focus and return, finding and version filtering, desktop/mobile rendering and CSV download using deterministic GitHub fixtures, plus live npm explorer and offline cache replay. The integrated live GitHub history check passed separately during development. A later local rerun timed out awaiting 20 snapshots, so the matrix probe was also verified independently of live GitHub.
+
+Implementation commit f178527 passed Foundation checks run 52307355854 and Browser explorer probe run 52307355723. Hosted Chromium passed live repository history and pagination, the matrix keyboard/filter/layout/CSV fixture, and live npm explorer with offline replay. The local engine Ruff check and all four Python tests passed using the locked environment.
