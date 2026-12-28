@@ -6,6 +6,7 @@ import {
   saveInvestigation,
   type SavedInvestigation,
 } from './investigationStore';
+import { AnalysisPanel } from './AnalysisPanel';
 import {
   importInvestigation,
   serializeInvestigation,
@@ -328,6 +329,7 @@ function InvestigationReport({ data }: { data: Investigation }) {
         Figures summarize findings in the saved artifact. Imported claims are
         supplied by the file’s author.
       </p>
+      <AnalysisPanel data={data} />
       <h3>Findings</h3>
       {counts.size ? (
         <ul>
