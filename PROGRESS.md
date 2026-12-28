@@ -108,3 +108,7 @@ M05-T01 through T04: completed for the current browser MVP scope. Foundation che
 ## Browser CI rate-limit follow-up
 
 PR browser verification uses the existing GitHub matrix fixture and retains investigation persistence, import/export and Python validation. The live GitHub CORS and multi-repository pagination check remains available through manual workflow dispatch with live_github enabled; exhausted quota fails that explicit check with a distinct diagnostic. Live npm checks remain unchanged. Preview readiness is now bounded and fails explicitly. Hosted verification pending; no new acceptance results claimed.
+
+## M06 local engine
+
+M06-T01 in progress on feat/m06-local-engine. Added read-only pinned HEAD history, bounded manifest blobs, SHA-256 and explicit gaps with a synthetic Git fixture. CI pending; no local execution claimed. M06-T02 artifact export remains pending.
