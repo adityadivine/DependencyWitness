@@ -29,15 +29,21 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run browser probe
         run: |
-          pnpm --filter @dependencywitness/web exec vite preview --host 127.0.0.1 --port 4173 --strictPort &
+          pnpm --filter @dependencywitness/web exec vite preview --host 127.0.0.1 --port 4173 --strictPort --base /DependencyWitness/ &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4173 >/dev/null; then break; fi
+            if curl -fsS http://127.0.0.1:4173/DependencyWitness/ >/dev/null; then break; fi
             sleep 1
           done
           cd /tmp/dw-browser
-          node browser-probe.mjs
+          DW_PREVIEW_URL=http://127.0.0.1:4173/DependencyWitness/ node browser-probe.mjs
+      - uses: astral-sh/setup-uv@v6
+      - name: Validate actual browser export in Python
+        working-directory: engine
+        run: |
+          uv sync --locked --python 3.12
+          uv run --locked python -c 'import json; from dependencywitness.contracts import validate_investigation, check_historical_references; data=json.load(open("/tmp/dw-browser/investigation-export.json")); schema=json.load(open("../packages/contracts/schemas/investigation-v1.json")); validate_investigation(data,schema); errors=check_historical_references(data); assert not errors, errors; print("Browser export passed Python structural and historical reference validation")'
       - uses: actions/upload-artifact@v4
         with:
           name: mobile-explorer-probe

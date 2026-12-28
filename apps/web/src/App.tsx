@@ -2,8 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchPackage, type PackageMetadata } from './registry';
 import './app.css';
 import { RepositoryHistory } from './RepositoryHistory';
+import { InvestigationLibrary } from './InvestigationLibrary';
 import { compareVersions, readCache, writeCache } from './releaseTools';
 export function App() {
+  const [route, setRoute] = useState(() => typeof location === 'undefined' ? '' : location.hash);
+  useEffect(() => {
+    const update = () => setRoute(location.hash);
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  return route === '#/investigations' ? <InvestigationLibrary /> : <PackageExplorer />;
+}
+
+function PackageExplorer() {
   const [name,setName] = useState('express');
   const [data,setData] = useState<PackageMetadata | null>(null);
   const [error,setError] = useState('');
@@ -41,7 +52,7 @@ export function App() {
   const currentPage = Math.min(page,pageCount-1);
   const visible = releases.slice(currentPage*50,currentPage*50+50);
   return <main className="shell">
-    <header><span className="brand">DependencyWitness</span><span className="tag">npm / Package explorer</span></header>
+    <header><span className="brand">DependencyWitness</span><a href="#/investigations">Saved investigations</a></header>
     <section className="intro"><h1>Explore package history</h1><p>Every dependency has a history. Investigate its impact.</p></section>
     <form onSubmit={e => {e.preventDefault(); void search();}}><label htmlFor="package">npm package name</label><div className="search"><input id="package" value={name} onChange={e=>setName(e.target.value)} placeholder="@scope/package" required/><button type="submit">{loading ? 'Search again' : 'Explore package'}</button>{loading && <button type="button" onClick={()=>request.current?.abort()}>Cancel</button>}</div></form>
     <div role="status">{loading ? 'Retrieving registry metadata…' : ''}</div>

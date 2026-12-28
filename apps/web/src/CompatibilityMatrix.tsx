@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import type { PackageMetadata, Release } from './registry';
 import { categories } from './github';
+import { buildInvestigation } from './investigations';
+import { saveInvestigation } from './investigationStore';
 import {
   buildCompatibilityCsv,
   evaluateDeclaration,
@@ -31,6 +33,9 @@ export function CompatibilityMatrix({
   const [repository, setRepository] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(0);
+  const [saveStatus, setSaveStatus] = useState('');
+  const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [selected, setSelected] = useState<Finding | null>(null);
   const evidencePanel = useRef<HTMLElement>(null);
   const selectedCell = useRef<HTMLButtonElement>(null);
@@ -90,8 +95,8 @@ export function CompatibilityMatrix({
     setSelected(null);
   }
 
-  function exportCsv() {
-    const cells = findings.flatMap(({ declaration, statuses }) =>
+  function filteredCells() {
+    return findings.flatMap(({ declaration, statuses }) =>
       releases.flatMap((release, index) => {
         const cell = statuses[index]!;
         return status && cell !== status
@@ -99,6 +104,42 @@ export function CompatibilityMatrix({
           : [{ declaration, release, status: cell }];
       }),
     );
+  }
+
+  async function save() {
+    setSaving(true);
+    setSaveStatus('');
+    setSaveError('');
+    try {
+      const cells = filteredCells();
+      const keys = new Set(
+        cells.map(
+          ({ declaration }) =>
+            declaration.repository +
+            ':' +
+            declaration.path +
+            ':' +
+            declaration.sha,
+        ),
+      );
+      const sources = evidence.filter((entry) =>
+        keys.has(entry.repository + ':' + entry.path + ':' + entry.sha),
+      );
+      await saveInvestigation(buildInvestigation(metadata, cells, sources));
+      setSaveStatus('Investigation saved.');
+    } catch (failure) {
+      setSaveError(
+        failure instanceof Error
+          ? failure.message
+          : 'Saving the investigation failed.',
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function exportCsv() {
+    const cells = filteredCells();
     const url = URL.createObjectURL(
       new Blob([buildCompatibilityCsv(metadata, cells)], {
         type: 'text/csv;charset=utf-8',
@@ -172,7 +213,20 @@ export function CompatibilityMatrix({
         >
           Export filtered CSV
         </button>
+        <button
+          type="button"
+          disabled={saving || !findings.length || !releases.length}
+          onClick={() => void save()}
+        >
+          {saving ? 'Saving…' : 'Save filtered investigation'}
+        </button>
       </div>
+      {saveStatus && (
+        <p role="status">
+          {saveStatus} <a href="#/investigations">Open investigations</a>
+        </p>
+      )}
+      {saveError && <p role="alert">{saveError}</p>}
       <p role="status">
         {findings.length} declaration rows · {releases.length} of{' '}
         {matches.length} matching releases
