@@ -25,3 +25,5 @@ Added Apache-2.0 project license from SPDX license text and verified Pages eligi
 CI run 52298015243 passed on 3f19a52, including locked installs and semantic tests. Added automated license inventories; audit review remains pending. M01 remains IN_PROGRESS pending D00-01.
 
 Verified pinned LICENSE files for revdeps, git-pkgs and deps.dev. Dependency inventory review and preliminary bibliography verification remain pending.
+
+Latest three runs 52298264000, 52298255774 and 52298125695 passed. Added readable public license metadata to CI logs because artifact ZIP contents cannot be inspected directly through the available interface. Review remains pending; PR #3 stays draft.
