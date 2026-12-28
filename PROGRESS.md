@@ -124,3 +124,5 @@ Run 52314326043: Ruff passed; four tests passed including local history and CLI 
 Foundation 52314664758 and browser 52314664773 passed on d5e8902, including CLI artifact import. Added optional versioned SQLite store/restore commands, schema and reference checks, exclusive restore output and persistence regression tests. CI pending.
 
 Added Git transport/helper hardening and oversized/invalid manifest and worktree isolation tests (358b73e). Added CLI SQLite round-trip, duplicate and overwrite regression coverage and documented persistence. Latest verification pending.
+
+M06 checkpoint: Foundation 52315387135 and browser 52315387117 passed on 27f7ba8. Subsequent fixes reject malformed SQLite payloads, report truncated/shallow history and omit potentially sensitive dependency references. Added privacy regression coverage. Latest batch requires CI verification; no completion claimed.

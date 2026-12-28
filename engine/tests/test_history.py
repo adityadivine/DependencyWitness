@@ -92,3 +92,24 @@ def test_history_ignores_worktree_and_bounds_blobs(tmp_path):
     assert snapshots[0].limitation == "Invalid manifest declarations."
     assert snapshots[1].limitation == "Manifest exceeds 1 MiB."
     assert all(not item.declarations for item in snapshots)
+
+
+def test_export_omits_private_references(tmp_path):
+    from dependencywitness.artifact import investigate
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args])
+
+    git("init")
+    git("config", "user.email", "fixture@example.invalid")
+    git("config", "user.name", "Fixture")
+    git("remote", "add", "origin", "https://secret@example.invalid/private")
+    manifest = tmp_path / "package.json"
+    manifest.write_text(json.dumps({"dependencies": {"express": "file:/private/secret"}}))
+    git("add", "package.json")
+    git("commit", "-m", "fixture")
+    artifact = investigate(tmp_path, "express", "package.json", 30)
+    assert not artifact["snapshots"][0]["declarations"]
+    assert artifact["findings"][0]["status"] == "inconclusive"
+    assert "secret" not in json.dumps(artifact)
+    assert str(tmp_path) not in json.dumps(artifact)

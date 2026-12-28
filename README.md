@@ -47,7 +47,7 @@ DependencyWitness aims to make software dependency history observable, explainab
 
 ## Project Status
 
-DependencyWitness supports npm package and release exploration. Historical repository analysis is in development on the M03 feature branch.
+DependencyWitness supports npm package and release exploration. Browser investigations are implemented through M05; M06 local analysis is in development.
 
 Development will follow a structured milestone based roadmap, with an emphasis on correctness, maintainability, security, accessibility, and reproducibility.
 
@@ -97,7 +97,7 @@ From the engine directory:
 uv run dependencywitness investigate /path/to/local/repo express --output investigation.json --schema ../packages/contracts/schemas/investigation-v1.json
 ```
 
-Import the JSON in Saved investigations. The output must not already exist. The reader pins HEAD, follows the selected manifest path (not renames), and does not execute project code. Local source URNs are identifiers, not public links. Candidate releases and runtime compatibility are not evaluated.
+Import the JSON in Saved investigations. The output must not already exist. The reader pins HEAD, follows the selected manifest path (not renames), and does not execute project code. Local source URLs use the reserved .invalid domain and are identifiers, not public links. Candidate releases and runtime compatibility are not evaluated.
 
 ### Local investigation persistence
 
@@ -109,3 +109,5 @@ uv run dependencywitness restore investigations.sqlite INVESTIGATION_ID --output
 ```
 
 Storage is local, optional, and does not overwrite existing investigation IDs or export files. Local evidence URLs use the reserved `.invalid` domain and are identifiers, not remotely accessible sources. History analysis does not execute repository code or evaluate runtime compatibility.
+
+Local exports omit declarations outside a conservative numeric range character allowlist, including URL, file, Git, tag and named prerelease references. Such omissions are explicitly inconclusive. Snapshot truncation and shallow history are reported. Review artifacts before sharing: selected package names, relative manifest paths, commit identifiers and hashes remain visible.
