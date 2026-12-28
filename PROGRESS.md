@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: acceptance checks passed on feat/m03-repository-history, PR #6 pending maintainer review and merge. M04 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: IN_PROGRESS on feat/m04-compatibility-matrix. M05 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -63,3 +63,13 @@ Next checkpoint: start M04 from the merged main branch after the maintainer revi
 Local verification passed: pinned pnpm check (lint, typecheck, 23 tests, production build), locked Python Ruff and pytest (4 tests), and Playwright with Chromium-based Edge at 1280px and 390px. The browser retrieved live Express and PillarJS Router histories, read exposed Link and rate-limit headers, checked exact-SHA provenance and SHA-256, appended an older page without replacing earlier evidence, and reran the npm explorer and offline replay. Rate-limit and malformed-response behavior are exercised with deterministic fixtures.
 
 Hosted verification passed for implementation commit 0863fe4. Foundation checks run 52305168955 passed both web and engine jobs. Browser explorer probe run 52305168981 passed the live GitHub and npm Chromium workflows. D00-04 and D00-05 are satisfied for the current retrieval and display scope. The maintainer's M09 dependency license audit deferral still applies.
+
+## M04 compatibility matrix
+
+Implemented npm semver range evaluation over the manifest snapshots retrieved by M03. Each dependency category retains its own row. The matrix distinguishes range matches, exclusions, unsupported declarations, invalid release versions, undeclared packages and evidence gaps. The latest 20 matching releases are shown with row pagination, repository/version/finding filters, keyboard-accessible evidence and filtered CSV containing both source records.
+
+The matrix compares declarations directly with candidate versions, including versions published after the commit. It does not model resolution, lockfiles, transitive dependencies or runtime behavior. CSV values beginning with spreadsheet formula prefixes are escaped. Non-semver references and declarations over 2,048 characters are unsupported. Analysis stays in memory and the investigation schema is unchanged.
+
+Next checkpoint: finish browser and CI verification of M04 and hand the milestone PR to the maintainer for squash merge.
+
+Local verification passed with pinned pnpm check (lint, typecheck, 37 tests and production build). Playwright Chromium passed matrix keyboard focus and return, finding and version filtering, desktop/mobile rendering and CSV download using deterministic GitHub fixtures, plus live npm explorer and offline cache replay. The integrated live GitHub history check passed separately during development. A later local rerun timed out awaiting 20 snapshots, so the matrix probe was also verified independently of live GitHub.

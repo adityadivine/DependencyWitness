@@ -1,4 +1,5 @@
 import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
 const browser=await chromium.launch({headless:true});
 try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
@@ -40,6 +41,58 @@ try {
   }
   if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('History overflows the mobile viewport');
   console.log('Live GitHub CORS, exact-SHA manifest evidence, multi-repository history and mobile pagination passed');
+  const matrixPage = await browser.newPage({viewport: {width: 390, height: 844}});
+  await matrixPage.goto('http://127.0.0.1:4173');
+  await matrixPage.getByRole('button', {name: 'Explore package'}).click();
+  await matrixPage.getByRole('heading', {name: 'express', exact: true}).waitFor({timeout: 30000});
+  const commits = ['a', 'b', 'c'].map(letter => ({
+    sha: letter.repeat(40),
+    commit: {committer: {date: '2025-01-02T00:00:00Z'}},
+  }));
+  await matrixPage.route('https://api.github.com/repos/sample/project/**', async route => {
+    const url = new URL(route.request().url());
+    const headers = {'access-control-allow-origin': '*'};
+    if (url.pathname.endsWith('/commits')) {
+      await route.fulfill({headers, json: url.searchParams.has('path') ? commits : commits.slice(0, 1)});
+      return;
+    }
+    const sha = url.searchParams.get('ref');
+    if (sha === commits[2].sha) {
+      await route.fulfill({status: 404, headers, json: {message: 'Not Found'}});
+      return;
+    }
+    const manifest = JSON.stringify({dependencies: {express: sha === commits[0].sha ? '^4.18.0' : 'workspace:*'}});
+    await route.fulfill({headers, json: {
+      type: 'file', encoding: 'base64', size: Buffer.byteLength(manifest),
+      content: Buffer.from(manifest).toString('base64'),
+    }});
+  });
+  await matrixPage.getByLabel('Public GitHub repositories, one per line').fill('sample/project');
+  await matrixPage.getByRole('button', {name: 'Investigate history'}).click();
+  const matrix = matrixPage.getByRole('region', {name: 'Declared compatibility', exact: true});
+  await matrix.getByLabel('Release version', {exact: true}).fill('4.18.2');
+  const cell = matrix.getByRole('button', {name: 'Satisfies for 4.18.2 at sample/project aaaaaaaa dependencies'});
+  await cell.focus();
+  await matrixPage.keyboard.press('Enter');
+  const evidence = matrix.getByRole('region', {name: 'Finding evidence'});
+  await evidence.getByRole('link', {name: 'Manifest at commit'}).waitFor();
+  if (!await evidence.evaluate(element => document.activeElement === element)) throw new Error('Evidence did not receive keyboard focus');
+  await evidence.getByRole('button', {name: 'Back to selected cell'}).press('Enter');
+  if (!await cell.evaluate(element => document.activeElement === element)) throw new Error('Focus did not return to the matrix cell');
+  await matrix.getByRole('button', {name: /Evidence gap for 4.18.2/}).waitFor();
+  await matrix.getByRole('combobox', {name: /^Finding/}).selectOption('unsupported');
+  if (await cell.count()) throw new Error('The finding filter retained a nonmatching row');
+  const download = matrixPage.waitForEvent('download');
+  await matrix.getByRole('button', {name: 'Export filtered CSV'}).click();
+  const csv = await readFile(await (await download).path(), 'utf8');
+  if (!csv.includes(commits[1].sha) || csv.includes(commits[0].sha) || !csv.includes('Unsupported range')) {
+    throw new Error('Filtered CSV is missing finding evidence or includes hidden rows');
+  }
+  if (await matrixPage.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Matrix overflows the mobile viewport');
+  await matrixPage.setViewportSize({width: 1280, height: 900});
+  await matrix.getByRole('columnheader', {name: '4.18.2'}).waitFor();
+  console.log('Matrix range findings, keyboard evidence, filtering, responsive layout and CSV passed');
+  await matrixPage.close();
   await page.getByLabel('npm package name').fill('@types/node');
   await page.getByRole('button',{name:'Explore package'}).click();
   await page.getByRole('heading',{name:'@types/node',exact:true}).waitFor({timeout:30000});

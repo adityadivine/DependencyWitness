@@ -84,3 +84,7 @@ uv run pytest
 ```
 
 The browser and CLI are independent. See `packages/contracts/README.md` for the interchange format and `docs/M00_ACCEPTANCE.md` for deferred verification gates. Do not execute third-party repositories through this foundation preview.
+
+### Declared compatibility preview
+
+After retrieving repository history, compare each manifest declaration with up to 20 matching npm releases. Filter by repository, version or finding, then select a cell to inspect the exact manifest commit and registry source. Export filtered results with the original range, source links, timestamps and manifest hash. The matrix evaluates declared npm ranges. Runtime compatibility requires separate tests.

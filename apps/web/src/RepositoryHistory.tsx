@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   GitHubHistoryClient,
   GitHubRequestError,
@@ -14,6 +14,8 @@ import {
   type Repository,
 } from './github';
 import { compareSnapshots } from './history';
+import { CompatibilityMatrix } from './CompatibilityMatrix';
+import type { PackageMetadata } from './registry';
 
 interface HistoryRow extends ManifestCommit {
   snapshot?: ManifestSnapshot;
@@ -186,10 +188,22 @@ function RepositoryEvidence({
   );
 }
 
-export function RepositoryHistory({ packageName }: { packageName: string }) {
+export function RepositoryHistory({ metadata }: { metadata: PackageMetadata }) {
+  const packageName = metadata.name;
   const [repos, setRepos] = useState('');
   const [path, setPath] = useState('package.json');
   const [results, setResults] = useState<RepositoryResult[]>([]);
+  const matrixEvidence = useMemo(
+    () =>
+      results.flatMap((result) =>
+        result.rows.map((row) => ({
+          ...row,
+          repository: result.repository.owner + '/' + result.repository.name,
+          path: result.path,
+        })),
+      ),
+    [results],
+  );
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
@@ -377,6 +391,9 @@ export function RepositoryHistory({ packageName }: { packageName: string }) {
           packageName={packageName}
         />
       ))}
+      {matrixEvidence.length > 0 && (
+        <CompatibilityMatrix metadata={metadata} evidence={matrixEvidence} />
+      )}
     </section>
   );
 }
