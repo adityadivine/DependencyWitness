@@ -37,3 +37,5 @@ Maintainer approved deferral of remaining D00-01 audit to M09. M01 engineering b
 M02 in progress: npm adapter, release explorer, semantic version ordering and bounded single-package localStorage fallback implemented. Cached data explicitly marked stale. Live probes and CI pending; cache tests and comprehensive semver validation remain.
 
 M02 live probe 52300288545 passed; foundation checks 52300169850 passed. Added version search and 50-row pagination to bound rendered rows. Latest CI and actual browser verification pending.
+
+M02 foundation checks 52300544286 and live registry probe 52300544410 passed. Browser probe 52300544467 failed before application execution because Playwright 1.56.1 does not support Ubuntu 26.04. Pinned browser runner to Ubuntu 24.04; rerun pending.
