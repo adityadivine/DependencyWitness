@@ -17,4 +17,14 @@ The [deps.dev announcement](https://blog.deps.dev/) dated December 4, 2026 state
 The proposed product combines selected downstream repository histories, release-aligned declared compatibility, separately verified local experiments and portable evidence artifacts in a browser investigation workflow. This is a product hypothesis, not a proven novelty claim.
 
 ## Remaining work
-Verify exact licenses at pinned revisions, inspect Crater, revdepcheck, ecosystem-ci and ecosyste.ms, and compare actual workflows. Correct any unverified bibliography entries in the preliminary research before review. Live API probes remain pending.
+Inspect Crater, revdepcheck, ecosystem-ci and ecosyste.ms, and compare actual workflows. Correct any unverified bibliography entries in the preliminary research before review. Live API probes remain pending.
+
+## Pinned upstream license verification
+
+Verified license files at these exact revisions on 2026-12-28:
+
+- [revdeps](https://github.com/hamarshehmhmd/revdeps/blob/d14465bcb7ea788b159db7f73f360ab1558ad0e9/LICENSE): GNU AGPL version 3; later-version option not independently verified.
+- [git-pkgs](https://github.com/git-pkgs/git-pkgs/blob/631d45d31c879f90c1cf518375298abc9d365a87/LICENSE): MIT.
+- [deps.dev](https://github.com/google/deps.dev/blob/d305aa4f6a175b8ff74afb63b2fe4c23b1ad8e96/LICENSE): Apache-2.0 for source code; separate data terms apply.
+
+No upstream code copied.

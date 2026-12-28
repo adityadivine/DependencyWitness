@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "fixture-empty",
+  "createdAt": "2026-01-01T00:00:00Z",
+  "package": {
+    "ecosystem": "npm",
+    "name": "example-fixture"
+  },
+  "evidence": [],
+  "findings": []
+}

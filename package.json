@@ -1,0 +1,23 @@
+{
+  "name": "dependencywitness",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @dependencywitness/web dev",
+    "build": "pnpm --filter @dependencywitness/web build",
+    "typecheck": "pnpm --filter @dependencywitness/web typecheck",
+    "test": "pnpm --filter @dependencywitness/web test",
+    "lint": "pnpm --filter @dependencywitness/web lint",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate:contracts": "pnpm --filter @dependencywitness/web test -- contracts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}

@@ -60,3 +60,27 @@ This project is intended to be licensed under the Apache License 2.0.
 Aditya Raj
 
 [GitHub](https://github.com/adityadivine) · [Email](mailto:aditya.swe.work@gmail.com)
+
+## Development setup
+
+Foundation preview; package exploration and historical analysis are not implemented yet.
+
+Requirements: Node.js 22+, pnpm 10.12.1, Python 3.11+ and uv.
+
+```sh
+pnpm install
+pnpm dev
+pnpm check
+```
+
+Local engine:
+
+```sh
+cd engine
+uv sync
+uv run dependencywitness --help
+uv run dependencywitness status
+uv run pytest
+```
+
+The browser and CLI are independent. See `packages/contracts/README.md` for the interchange format and `docs/M00_ACCEPTANCE.md` for deferred verification gates. Do not execute third-party repositories through this foundation preview.

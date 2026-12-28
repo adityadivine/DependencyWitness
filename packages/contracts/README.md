@@ -1,0 +1,3 @@
+# Shared contracts
+
+JSON Schema Draft 2020-12 is canonical. Version 1.0.0 currently defines investigation identity, package, releases, repositories, snapshots, declarations, evidence, findings and initial experiment records. New collections are optional during foundation development. Synthetic fixtures are not real investigations. Structural validation does not establish truth. Both runtimes provide a separate evidence-reference check for findings; callers must run it after structural validation. Full cross-entity integrity, experiment resource and command records, and semantic classification checks remain pending before production import.
