@@ -71,7 +71,7 @@ function PackageExplorer() {
             <div className="command-bar">
               <input id="package" value={name} onChange={e=>setName(e.target.value)} placeholder="express, react, @types/node" required/>
               {loading && <button type="button" className="btn-secondary command-btn" onClick={()=>request.current?.abort()}>Cancel</button>}
-              <button type="submit" className="command-btn">{loading ? 'Searching…' : 'Explore'}</button>
+              <button type="submit" className="command-btn">{loading ? 'Searching…' : 'Explore package'}</button>
             </div>
           </form>
           <QuickPackages onSelect={pkg => { void search(pkg); }} />
