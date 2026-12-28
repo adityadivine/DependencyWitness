@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: IMPLEMENTED AND LOCALLY VERIFIED on feat/m10-local-ai-foundation; CI pending. M11 through M16: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: IMPLEMENTED AND LOCALLY VERIFIED on feat/m11-rag-ingestion-retrieval; CI pending. M12 through M16: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -221,3 +221,24 @@ Local verification:
 Remaining:
 - Push `feat/m10-local-ai-foundation`, open PR, confirm CI passes, and leave merge to maintainer.
 - M11 (RAG ingestion, content-aware chunking, hybrid retrieval, and historical cutoff filtering) is next after merge.
+
+## M11 RAG ingestion and hybrid retrieval
+
+Branch: `feat/m11-rag-ingestion-retrieval`, base: `d22862d` (`origin/main`, PR #14 squash merge).
+
+Implemented:
+- `engine/src/dependencywitness/ai/ingestion/documents.py`: `EvidenceDocument`, binary NUL/size guards, secret redaction (reusing `experiment.redact_text`), content hashing, and `ingest_investigation()` for `investigation-v1` artifacts.
+- `engine/src/dependencywitness/ai/indexing/chunking.py`: content-aware chunking for documentation/release notes, JS/TS source code, git diffs, execution logs/experiments, and paragraphs with preserved metadata and line ranges.
+- `engine/src/dependencywitness/ai/indexing/keyword_store.py`: SQLite FTS5 keyword index with safe query sanitization and BM25 ranking.
+- `engine/src/dependencywitness/ai/retrieval/filters.py` and `hybrid.py`: metadata + fail-closed `cutoff_timestamp` historical filtering and Reciprocal Rank Fusion (`k=60`).
+- `engine/src/dependencywitness/ai/indexing/index_manager.py`: incremental indexing with content-hash deduplication and hybrid search orchestration.
+- CLI: `dependencywitness ai index` and `dependencywitness ai search` (`--cutoff`, `--top-k`, `--use-hash-fallback`).
+- Tests: `engine/tests/test_ai_rag.py` (6 tests).
+
+Local verification:
+- `uv --directory engine run ruff check src tests`: `All checks passed!`
+- `uv --directory engine run pytest -q tests/test_ai_foundation.py tests/test_ai_rag.py`: `12 passed in 0.74s`
+
+Remaining:
+- Push `feat/m11-rag-ingestion-retrieval`, open PR, confirm CI passes, and leave merge to maintainer.
+- M12 (LangChain QA chains, structured citations, and conversation context) is next after merge.
