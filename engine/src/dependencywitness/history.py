@@ -85,12 +85,12 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
         try:
             data = json.loads(raw)
             if not isinstance(data, dict):
-                raise ValueError("Expected object")
+                raise TypeError("Expected object")
             declarations = []
             for category in CATEGORIES:
                 values = data.get(category, {})
                 if not isinstance(values, dict):
-                    raise ValueError("Expected dependency object")
+                    raise TypeError("Expected dependency object")
                 for name, value in values.items():
                     if package is not None and name != package:
                         continue
@@ -100,6 +100,6 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
                         raise ValueError("Declaration limit exceeded")
                     declarations.append({"name": name, "range": value, "category": category})
             snapshots.append(Snapshot(sha, date, digest, declarations))
-        except (ValueError, UnicodeError, RecursionError):
+        except (ValueError, TypeError, UnicodeError, RecursionError):
             snapshots.append(Snapshot(sha, date, digest, [], "Invalid manifest declarations."))
     return snapshots

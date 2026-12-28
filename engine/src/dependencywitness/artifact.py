@@ -1,5 +1,5 @@
 """Build portable investigation artifacts from local Git evidence."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -7,7 +7,7 @@ from dependencywitness.history import history
 
 
 def investigate(repository: Path, package: str, manifest: str, limit: int) -> dict:
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     identity = str(uuid4())
     url = f"urn:dependencywitness:local:{identity}"
     result = {

@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
@@ -24,16 +25,19 @@ def status() -> None:
 def investigate(
     repository: Path,
     package: str,
-    output: Path = typer.Option(..., help="New JSON output file."),
-    schema: Path = typer.Option(..., help="Canonical investigation-v1.json schema."),
+    output: Annotated[Path, typer.Option(help="New JSON output file.")],
+    schema: Annotated[Path, typer.Option(help="Canonical investigation-v1.json schema.")],
     manifest: str = "package.json",
-    limit: int = typer.Option(30, min=1, max=30),
+    limit: Annotated[int, typer.Option(min=1, max=30)] = 30,
 ) -> None:
     """Export historical declarations without executing repository code."""
     from jsonschema import ValidationError
 
     from dependencywitness.artifact import investigate as build
-    from dependencywitness.contracts import check_historical_references, validate_investigation
+    from dependencywitness.contracts import (
+        check_historical_references,
+        validate_investigation,
+    )
     from dependencywitness.history import HistoryError
 
     try:

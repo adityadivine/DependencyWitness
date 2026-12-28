@@ -116,3 +116,5 @@ M06-T01 in progress on feat/m06-local-engine. Added read-only pinned HEAD histor
 M06-T02 initial CLI export added. Uses explicit canonical schema path, structural and reference validation, exclusive output creation, and browser 2 MiB limit. Local source URNs omit filesystem paths and remote credentials. Candidate compatibility is not evaluated. Cross-runtime verification pending.
 
 Added CLI regression and hosted browser import of an actual synthetic Git CLI export. CI pending. No local filesystem paths exported.
+
+Foundation run 52313773728: web passed; engine failed Ruff (UTC alias, Typer defaults, imports, exception types). Corrected reported diagnostics; rerun pending.

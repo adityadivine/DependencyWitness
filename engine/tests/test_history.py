@@ -7,7 +7,6 @@ import pytest
 from typer.testing import CliRunner
 
 from dependencywitness.cli import app
-
 from dependencywitness.history import HistoryError, history
 
 
