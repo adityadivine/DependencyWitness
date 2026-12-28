@@ -24,13 +24,103 @@
       "id": "exp",
       "snapshotId": "snap",
       "targetVersion": "1.0.0",
+      "baselineVersion": "0.9.0",
+      "planDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "approvedAt": "2026-12-28T00:00:00+00:00",
+      "commands": [
+        {
+          "id": "test",
+          "phase": "test",
+          "argv": ["npm", "test"]
+        }
+      ],
+      "limits": {
+        "cpus": 2,
+        "memoryMb": 2048,
+        "pidsLimit": 256,
+        "commandTimeoutSeconds": 300,
+        "workspaceMaxBytes": 134217728,
+        "maxOutputBytes": 8192,
+        "concurrency": 1,
+        "lifecycleScripts": "disabled"
+      },
+      "isolation": {
+        "profile": "strict-v1",
+        "runtime": "docker",
+        "runtimeVersion": "test",
+        "image": "node:test",
+        "imageDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "user": "65532:65532",
+        "network": "none",
+        "readOnlyRootfs": true,
+        "capabilities": "none",
+        "noNewPrivileges": true
+      },
       "baseline": {
         "outcome": "passed",
-        "evidenceId": "base"
+        "evidenceId": "base",
+        "dependencyVersion": "0.9.0",
+        "status": "passed",
+        "startedAt": "2026-12-28T00:00:00+00:00",
+        "completedAt": "2026-12-28T00:00:01+00:00",
+        "manifestSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "commandResults": [
+          {
+            "id": "test",
+            "phase": "test",
+            "argv": ["npm", "test"],
+            "status": "exited",
+            "exitCode": 0,
+            "timedOut": false,
+            "cancelled": false,
+            "startedAt": "2026-12-28T00:00:00+00:00",
+            "completedAt": "2026-12-28T00:00:01+00:00",
+            "durationMs": 1000,
+            "stdout": "ok",
+            "stderr": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "containerCleanup": "verified_absent"
+          }
+        ],
+        "cleanup": {
+          "workspace": "verified_absent",
+          "container": "verified_absent",
+          "failures": []
+        }
       },
       "modified": {
         "outcome": "passed",
-        "evidenceId": "modified"
+        "evidenceId": "modified",
+        "dependencyVersion": "1.0.0",
+        "status": "passed",
+        "startedAt": "2026-12-28T00:00:02+00:00",
+        "completedAt": "2026-12-28T00:00:03+00:00",
+        "manifestSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "commandResults": [
+          {
+            "id": "test",
+            "phase": "test",
+            "argv": ["npm", "test"],
+            "status": "exited",
+            "exitCode": 0,
+            "timedOut": false,
+            "cancelled": false,
+            "startedAt": "2026-12-28T00:00:02+00:00",
+            "completedAt": "2026-12-28T00:00:03+00:00",
+            "durationMs": 1000,
+            "stdout": "ok",
+            "stderr": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "containerCleanup": "verified_absent"
+          }
+        ],
+        "cleanup": {
+          "workspace": "verified_absent",
+          "container": "verified_absent",
+          "failures": []
+        }
       }
     }
   ],
@@ -38,6 +128,7 @@
     {
       "id": "f",
       "status": "verified_compatible",
+      "method": "local_experiment",
       "release": "1.0.0",
       "snapshotId": "snap",
       "experimentId": "exp",

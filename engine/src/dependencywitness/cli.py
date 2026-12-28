@@ -1,4 +1,6 @@
 import json
+import signal
+import threading
 from pathlib import Path
 from typing import Annotated
 
@@ -18,7 +20,180 @@ def version() -> None:
 @app.command()
 def status() -> None:
     """Report the current engine capability."""
-    typer.echo("Local Git history analysis available; runtime experiments unavailable.")
+    typer.echo(
+        "Local Git history analysis available; runtime experiments require explicit "
+        "approval and a verified container isolation preflight."
+    )
+
+
+experiment_app = typer.Typer(
+    help="Plan, approve and run isolated baseline/candidate compatibility experiments.",
+    no_args_is_help=True,
+)
+app.add_typer(experiment_app, name="experiment")
+
+
+@experiment_app.command("preflight")
+def experiment_preflight(
+    image: Annotated[str, typer.Option(help="Locally available container image with Node.js.")],
+    runtime: Annotated[str, typer.Option(help="docker, podman or auto.")] = "auto",
+    cpus: Annotated[float, typer.Option(min=0.25, max=8)] = 2.0,
+    memory_mb: Annotated[int, typer.Option(min=128, max=8192)] = 2048,
+    pids_limit: Annotated[int, typer.Option(min=16, max=1024)] = 256,
+) -> None:
+    """Verify container isolation by running bounded canary containers."""
+    from dependencywitness.isolation import IsolationError, find_runtime, preflight
+
+    try:
+        selected = find_runtime(runtime)
+        report = preflight(
+            selected, image, cpus=cpus, memory_mb=memory_mb, pids_limit=pids_limit
+        )
+    except IsolationError as exc:
+        typer.echo(f"Isolation preflight failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    descriptor = report.descriptor
+    typer.echo(
+        "Isolation preflight verified: "
+        f"{descriptor['runtime']} {descriptor['runtimeVersion']}, "
+        f"image {descriptor['imageDigest']}, checks={len(report.checks)}."
+    )
+
+
+@experiment_app.command("plan")
+def experiment_plan(
+    repository: Path,
+    package: str,
+    output: Annotated[Path, typer.Option(help="New JSON experiment plan file.")],
+    baseline_version: Annotated[
+        str, typer.Option("--baseline-version", help="Exact baseline semantic version.")
+    ],
+    candidate_version: Annotated[
+        str, typer.Option("--candidate-version", help="Exact candidate semantic version.")
+    ],
+    commands: Annotated[
+        Path, typer.Option(help="JSON file containing the approved command list.")
+    ],
+    image: Annotated[str, typer.Option(help="Locally available container image with Node.js.")],
+    manifest: Annotated[str, typer.Option(help="Repository-relative manifest path.")] = "package.json",
+    revision: Annotated[
+        str, typer.Option(help="HEAD or a full 40-character commit SHA.")
+    ] = "HEAD",
+    runtime: Annotated[str, typer.Option(help="docker, podman or auto.")] = "auto",
+    cpus: Annotated[float, typer.Option(min=0.25, max=8)] = 2.0,
+    memory_mb: Annotated[int, typer.Option(min=128, max=8192)] = 2048,
+    pids_limit: Annotated[int, typer.Option(min=16, max=1024)] = 256,
+    command_timeout: Annotated[int, typer.Option(min=1, max=300)] = 300,
+    workspace_max_bytes: Annotated[
+        int, typer.Option(min=1024 * 1024, max=512 * 1024 * 1024)
+    ] = 128 * 1024 * 1024,
+    max_output_bytes: Annotated[int, typer.Option(min=1024, max=65536)] = 8192,
+    enable_lifecycle_scripts: Annotated[bool, typer.Option()] = False,
+) -> None:
+    """Create and preflight a specific plan; approval happens only at run time."""
+    from dependencywitness.experiment import (
+        MAX_COMMANDS_BYTES,
+        ExperimentError,
+        PlanError,
+        build_plan,
+        write_plan,
+    )
+    from dependencywitness.isolation import IsolationError
+
+    try:
+        with commands.open("rb") as stream:
+            payload = stream.read(MAX_COMMANDS_BYTES + 1)
+        if len(payload) > MAX_COMMANDS_BYTES:
+            raise PlanError("Commands file exceeds 256 KiB.")
+        command_list = json.loads(payload)
+        limits = {
+            "cpus": cpus,
+            "memoryMb": memory_mb,
+            "pidsLimit": pids_limit,
+            "commandTimeoutSeconds": command_timeout,
+            "workspaceMaxBytes": workspace_max_bytes,
+            "maxOutputBytes": max_output_bytes,
+            "concurrency": 1,
+            "lifecycleScripts": "enabled" if enable_lifecycle_scripts else "disabled",
+        }
+        plan = build_plan(
+            repository, package, baseline_version, candidate_version,
+            command_list, limits, image, manifest=manifest, revision=revision,
+            runtime_choice=runtime,
+        )
+        write_plan(output, plan)
+    except IsolationError as exc:
+        typer.echo(f"Experiment plan failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    except (ExperimentError, OSError, ValueError, RecursionError) as exc:
+        message = str(exc) if isinstance(exc, ExperimentError) else type(exc).__name__
+        typer.echo(f"Experiment plan failed: {message}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(f"Experiment plan written. Approve with --approve {plan['planDigest']}")
+
+
+@experiment_app.command("run")
+def experiment_run(
+    plan: Path,
+    output: Annotated[Path, typer.Option(help="New investigation JSON output file.")],
+    schema: Annotated[Path, typer.Option(help="Canonical investigation-v1.json schema.")],
+    approve: Annotated[
+        str | None,
+        typer.Option(help="Exact plan digest displayed by plan; proves deliberate approval."),
+    ] = None,
+) -> None:
+    """Run an approved plan in isolated baseline/candidate workspaces."""
+    from jsonschema import ValidationError
+
+    from dependencywitness.contracts import (
+        check_historical_references,
+        validate_investigation,
+    )
+    from dependencywitness.experiment import (
+        MAX_ARTIFACT_BYTES,
+        ExperimentError,
+        load_plan,
+        run_plan,
+    )
+    from dependencywitness.isolation import IsolationError
+
+    cancel_event = threading.Event()
+    previous: dict[int, object] = {}
+
+    def request_cancel(_signum: int, _frame: object) -> None:
+        cancel_event.set()
+
+    try:
+        for signum in (signal.SIGINT, signal.SIGTERM):
+            try:
+                previous[signum] = signal.signal(signum, request_cancel)
+            except (OSError, ValueError):
+                continue
+        plan_data = load_plan(plan)
+        data = run_plan(plan_data, approve, cancel_event=cancel_event)
+        validate_investigation(data, json.loads(schema.read_text(encoding="utf-8")))
+        errors = check_historical_references(data)
+        if errors:
+            raise ExperimentError("Experiment artifact contains invalid references.")
+        encoded = json.dumps(data, ensure_ascii=True, indent=2).encode("utf-8")
+        if len(encoded) > MAX_ARTIFACT_BYTES:
+            raise ExperimentError("Experiment artifact exceeds browser import limit.")
+        with output.open("xb") as stream:
+            stream.write(encoded)
+    except (IsolationError, ExperimentError) as exc:
+        typer.echo(f"Experiment failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    except (OSError, ValueError, RecursionError, ValidationError) as exc:
+        typer.echo(f"Experiment failed: {type(exc).__name__}", err=True)
+        raise typer.Exit(1) from exc
+    finally:
+        for signum, handler in previous.items():
+            try:
+                signal.signal(signum, handler)  # type: ignore[arg-type]
+            except (OSError, ValueError):
+                continue
+    status = data["findings"][0]["status"]
+    typer.echo(f"Experiment recorded: {status}.")
 
 
 @app.command()

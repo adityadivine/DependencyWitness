@@ -33,7 +33,37 @@ def test_historical_references():
     data = read('fixtures/semantic-reference-case.json')
     assert check_historical_references(data) == []
     data['experiments'][0]['baseline']['outcome'] = 'failed'
+    data['experiments'][0]['baseline']['status'] = 'failed'
+    data['experiments'][0]['baseline']['commandResults'][0]['exitCode'] = 1
     data['repositories'] = []
     assert check_historical_references(data) == [
         'Unknown repository: repo', 'Invalid verified experiment: f'
     ]
+
+
+def test_valid_experiment_fixture_is_structurally_and_semantically_valid():
+    schema = read('schemas/investigation-v1.json')
+    data = read('fixtures/valid-experiment.json')
+    validate_investigation(data, schema)
+    assert check_historical_references(data) == []
+    assert data['findings'][0]['status'] == 'verified_compatible'
+    experiment = data['experiments'][0]
+    assert experiment['baseline']['cleanup']['workspace'] == 'verified_absent'
+    assert experiment['modified']['dependencyVersion'] == '2.0.0'
+
+
+def test_experiment_schema_rejects_unsafe_or_incomplete_records():
+    schema = read('schemas/investigation-v1.json')
+    data = read('fixtures/valid-experiment.json')
+    broken = json.loads(json.dumps(data))
+    broken['experiments'][0]['isolation']['network'] = 'bridge'
+    with pytest.raises(ValidationError):
+        validate_investigation(broken, schema)
+    broken = json.loads(json.dumps(data))
+    del broken['experiments'][0]['commands']
+    with pytest.raises(ValidationError):
+        validate_investigation(broken, schema)
+    broken = json.loads(json.dumps(data))
+    broken['experiments'][0]['baseline']['commandResults'][0]['status'] = 'invented'
+    with pytest.raises(ValidationError):
+        validate_investigation(broken, schema)

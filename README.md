@@ -111,3 +111,17 @@ uv run dependencywitness restore investigations.sqlite INVESTIGATION_ID --output
 Storage is local, optional, and does not overwrite existing investigation IDs or export files. Local evidence URLs use the reserved `.invalid` domain and are identifiers, not remotely accessible sources. History analysis does not execute repository code or evaluate runtime compatibility.
 
 Local exports omit declarations outside a conservative numeric range character allowlist, including URL, file, Git, tag and named prerelease references. Such omissions are explicitly inconclusive. Snapshot truncation and shallow history are reported. Review artifacts before sharing: selected package names, relative manifest paths, commit identifiers and hashes remain visible.
+
+### Isolated compatibility experiments (M07 local CLI)
+
+Runtime experiments require a working local `docker` or `podman` runtime that passes the fail-closed `strict-v1` isolation preflight (`--user 65532:65532`, `--cap-drop=ALL`, `--security-opt=no-new-privileges:true`, `--read-only`, `--network=none`, cgroup CPU/memory/PIDs limits, timeout enforcement and verified cleanup). Host execution is never used as a fallback.
+
+From the `engine` directory:
+
+```sh
+uv run dependencywitness experiment preflight --image node:22-slim
+uv run dependencywitness experiment plan /path/to/local/repo demo-dep --baseline-version 1.0.0 --candidate-version 2.0.0 --commands commands.json --image node:22-slim --output plan.json
+uv run dependencywitness experiment run plan.json --output experiment.json --schema ../packages/contracts/schemas/investigation-v1.json --approve <PLAN_DIGEST>
+```
+
+Approval is bound to the exact SHA-256 `planDigest`; any change to commands, limits, versions, manifest content or isolation descriptor invalidates approval. Failed baselines, timeouts, cancellations, infrastructure errors and cleanup failures are recorded as `inconclusive`. Results apply only to the tested revision, environment, dependency versions and approved commands.

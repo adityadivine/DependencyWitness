@@ -7,6 +7,7 @@ import {
   verifyInvestigation,
 } from './investigations';
 import type { ManifestSnapshot } from './github';
+import validExperiment from '../../../packages/contracts/fixtures/valid-experiment.json';
 
 const release = { version: '4.18.2', publishedAt: '2024-01-02T00:00:00Z' };
 const metadata = {
@@ -104,4 +105,15 @@ test('rejects dangling and inconsistent references and sensitive source URLs', (
       ],
     }),
   ).toThrow('credential-bearing');
+});
+
+test('imports a portable local experiment investigation with its evidence', async () => {
+  const verified = verifyInvestigation(validExperiment);
+  expect(verified.findings[0]?.status).toBe('verified_compatible');
+  expect(verified.experiments?.[0]?.id).toBe(
+    (validExperiment.experiments[0] as { id: string }).id,
+  );
+  await expect(
+    importInvestigation(new Blob([JSON.stringify(validExperiment)])),
+  ).resolves.toEqual(verified);
 });

@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "72520524-e98d-472d-968d-ba808ccb9685",
+  "createdAt": "2026-12-28T15:07:00.111+00:00",
+  "package": {
+    "ecosystem": "npm",
+    "name": "demo-dep"
+  },
+  "repositories": [
+    {
+      "id": "72520524-e98d-472d-968d-ba808ccb9685",
+      "owner": "local",
+      "name": "repository",
+      "url": "https://local.invalid/investigations/72520524-e98d-472d-968d-ba808ccb9685"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence:manifest:84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "sourceUrl": "https://local.invalid/investigations/72520524-e98d-472d-968d-ba808ccb9685/84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "retrievedAt": "2026-12-28T15:07:00.111+00:00",
+      "commitSha": "84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "path": "package.json",
+      "sha256": "1ac18f1598a730423eda68a8f7efc5f83040e49f359694a81389e069e54ffd80"
+    },
+    {
+      "id": "evidence:experiment:7385fb497115420085044c82169ee835:baseline",
+      "sourceUrl": "https://local.invalid/investigations/72520524-e98d-472d-968d-ba808ccb9685/experiments/experiment:7385fb497115420085044c82169ee835/baseline",
+      "retrievedAt": "2026-12-28T15:06:59.998+00:00",
+      "commitSha": "84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "sha256": "837b24ce0aec23beeb5a59227297c3cdae4bfa4cdba8b2f15760f038b8b1ad39"
+    },
+    {
+      "id": "evidence:experiment:7385fb497115420085044c82169ee835:candidate",
+      "sourceUrl": "https://local.invalid/investigations/72520524-e98d-472d-968d-ba808ccb9685/experiments/experiment:7385fb497115420085044c82169ee835/candidate",
+      "retrievedAt": "2026-12-28T15:07:00.109+00:00",
+      "commitSha": "84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "sha256": "01d21333aa9a7ac9020fe82bd51b255f22cf23ce19b2a6e522db979d0ac0bebb"
+    }
+  ],
+  "snapshots": [
+    {
+      "id": "snapshot:84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "repositoryId": "72520524-e98d-472d-968d-ba808ccb9685",
+      "commitSha": "84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "committedAt": "2026-12-28T20:36:59+05:30",
+      "manifestPath": "package.json",
+      "evidenceId": "evidence:manifest:84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "declarations": [
+        {
+          "name": "demo-dep",
+          "range": "^1.0.0",
+          "category": "dependencies"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "finding:experiment:7385fb497115420085044c82169ee835",
+      "repository": "local/repository",
+      "release": "2.0.0",
+      "status": "verified_compatible",
+      "method": "local_experiment",
+      "evidenceIds": [
+        "evidence:manifest:84dce39817aeae00af1229fc035853a3ee8a5c63",
+        "evidence:experiment:7385fb497115420085044c82169ee835:baseline",
+        "evidence:experiment:7385fb497115420085044c82169ee835:candidate"
+      ],
+      "limitations": [
+        "Results apply only to the tested revision, environment, dependency versions and approved commands.",
+        "No universal compatibility claim is made beyond this bounded experiment.",
+        "Container network policy is none; registry access and network-dependent commands are unavailable.",
+        "Lifecycle scripts were disabled through npm configuration for experiment commands.",
+        "Baseline and candidate passed all approved commands in the tested isolated environment.",
+        "Captured command output is bounded and credential-like values are redacted."
+      ],
+      "experimentId": "experiment:7385fb497115420085044c82169ee835",
+      "snapshotId": "snapshot:84dce39817aeae00af1229fc035853a3ee8a5c63"
+    }
+  ],
+  "releases": [],
+  "experiments": [
+    {
+      "id": "experiment:7385fb497115420085044c82169ee835",
+      "snapshotId": "snapshot:84dce39817aeae00af1229fc035853a3ee8a5c63",
+      "targetVersion": "2.0.0",
+      "baselineVersion": "1.0.0",
+      "baseline": {
+        "outcome": "passed",
+        "evidenceId": "evidence:experiment:7385fb497115420085044c82169ee835:baseline",
+        "dependencyVersion": "1.0.0",
+        "status": "passed",
+        "startedAt": "2026-12-28T15:06:59.894+00:00",
+        "completedAt": "2026-12-28T15:06:59.998+00:00",
+        "manifestSha256": "28d776f4ad07bed2e84f99db2fb471bfdb871af470ecfca6d794e9d4ed9b9e4c",
+        "commandResults": [
+          {
+            "id": "probe",
+            "phase": "test",
+            "argv": [
+              "npm",
+              "test"
+            ],
+            "status": "exited",
+            "exitCode": 0,
+            "timedOut": false,
+            "cancelled": false,
+            "startedAt": "2026-12-28T15:06:59.894+00:00",
+            "completedAt": "2026-12-28T15:06:59.894+00:00",
+            "durationMs": 0,
+            "stdout": "fixture baseline ok\n",
+            "stderr": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "containerCleanup": "verified_absent"
+          }
+        ],
+        "cleanup": {
+          "workspace": "verified_absent",
+          "container": "verified_absent",
+          "failures": []
+        }
+      },
+      "modified": {
+        "outcome": "passed",
+        "evidenceId": "evidence:experiment:7385fb497115420085044c82169ee835:candidate",
+        "dependencyVersion": "2.0.0",
+        "status": "passed",
+        "startedAt": "2026-12-28T15:06:59.998+00:00",
+        "completedAt": "2026-12-28T15:07:00.109+00:00",
+        "manifestSha256": "24afe686245c43bc969a4458a6be244163736cc7d43de71bc21be0896e32f77b",
+        "commandResults": [
+          {
+            "id": "probe",
+            "phase": "test",
+            "argv": [
+              "npm",
+              "test"
+            ],
+            "status": "exited",
+            "exitCode": 0,
+            "timedOut": false,
+            "cancelled": false,
+            "startedAt": "2026-12-28T15:06:59.999+00:00",
+            "completedAt": "2026-12-28T15:06:59.999+00:00",
+            "durationMs": 0,
+            "stdout": "fixture candidate ok\n",
+            "stderr": "",
+            "stdoutTruncated": false,
+            "stderrTruncated": false,
+            "containerCleanup": "verified_absent"
+          }
+        ],
+        "cleanup": {
+          "workspace": "verified_absent",
+          "container": "verified_absent",
+          "failures": []
+        }
+      },
+      "environment": "docker fake-1.0; image node:22-test@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; user 65532:65532; network none; read-only rootfs; capabilities none; no-new-privileges",
+      "limitations": [
+        "Results apply only to the tested revision, environment, dependency versions and approved commands.",
+        "No universal compatibility claim is made beyond this bounded experiment.",
+        "Container network policy is none; registry access and network-dependent commands are unavailable.",
+        "Lifecycle scripts were disabled through npm configuration for experiment commands.",
+        "Baseline and candidate passed all approved commands in the tested isolated environment.",
+        "Captured command output is bounded and credential-like values are redacted."
+      ],
+      "planDigest": "3b78c2c1b06b1bdbce68a7f48faadbb59ccefdc9b22ce8e3122f5070334968b6",
+      "approvedAt": "2026-12-28T15:06:59.833+00:00",
+      "commands": [
+        {
+          "id": "probe",
+          "phase": "test",
+          "argv": [
+            "npm",
+            "test"
+          ]
+        }
+      ],
+      "limits": {
+        "cpus": 2.0,
+        "memoryMb": 2048,
+        "pidsLimit": 256,
+        "commandTimeoutSeconds": 300,
+        "workspaceMaxBytes": 134217728,
+        "maxOutputBytes": 8192,
+        "concurrency": 1,
+        "lifecycleScripts": "disabled"
+      },
+      "isolation": {
+        "profile": "strict-v1",
+        "runtime": "docker",
+        "runtimeVersion": "fake-1.0",
+        "image": "node:22-test",
+        "imageDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "user": "65532:65532",
+        "network": "none",
+        "readOnlyRootfs": true,
+        "capabilities": "none",
+        "noNewPrivileges": true
+      }
+    }
+  ]
+}
