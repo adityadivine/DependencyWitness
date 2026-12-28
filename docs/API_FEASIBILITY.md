@@ -1,0 +1,32 @@
+# API feasibility and retrieval strategy
+
+Reviewed 2026-12-28. Documentation review only; live browser probes remain pending.
+
+## Verified constraints
+GitHub REST documentation specifies 60 unauthenticated requests per hour per originating IP and normally 5,000 authenticated requests per hour. Secondary limits also apply. Sources:
+- https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+- https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api
+
+## Request budget
+For five repositories and 30 snapshots each, a naive one-request-per-manifest strategy requires 150 manifest requests, excluding discovery and history pagination. Therefore the configured investigation limits are ceilings, not a promise of completion in one session.
+
+## Proposed implementation
+1. Retrieve repository metadata and bounded path-specific commit history on demand.
+2. Deduplicate by repository, exact commit SHA and manifest path. Cache immutable snapshots in IndexedDB; mutable metadata has explicit freshness timestamps.
+3. Estimate requests before starting. Use sequential retrieval by default, cancellation, resumable checkpoints and bounded retries.
+4. Respect Retry-After and rate-limit reset headers; distinguish authorization errors from throttling. Never retry indefinitely.
+5. Optional user-supplied credentials remain in memory only; never include credentials in exports, logs or URLs.
+6. Preserve partial results with explicit missing-evidence states. Local CLI may retrieve history via Git instead of issuing one API request per snapshot.
+
+## Acceptance probes (not yet executed)
+- Browser CORS and exposed headers for npm registry and GitHub endpoints.
+- Scoped npm package metadata, publication dates and prereleases.
+- Public repository commit history filtered by manifest path; retrieve manifest at exact SHA.
+- Missing, renamed, oversized and malformed manifests.
+- Rate-limit response handling and offline cache replay.
+
+## Related work update
+Vite's contributor documentation describes external-package integration testing with its ecosystem tooling: https://github.com/vitejs/vite/blob/main/CONTRIBUTING.md . This confirms overlap with downstream compatibility testing. DependencyWitness must not claim novelty in that technique. Historical evidence workflow remains a proposed differentiation, not verified originality.
+
+## Status
+M00 remains IN_PROGRESS. No live API probes, licensing audit or runtime tests have been completed in this research increment.

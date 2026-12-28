@@ -1,0 +1,20 @@
+# Related work review
+
+Reviewed 2026-12-28. Query: npm reverse dependency testing revdeps ecosystem ci historical breaking changes npm research tools deps.dev OSV GitHub. Public documentation and search excerpts reviewed; no competitor execution.
+
+| Tool | Observed overlap | Decision |
+| --- | --- | --- |
+| [revdeps](https://github.com/hamarshehmhmd/revdeps) | Baseline/candidate downstream tests, failure classification, JSON reports | Do not claim novelty for experiments; AGPL-3.0-or-later reported by README; do not copy implementation |
+| [git-pkgs](https://github.com/git-pkgs/git-pkgs) | Historical dependency changes, commit evidence, time travel | Historical tracking alone is not novel |
+| [GitHub dependency review](https://docs.github.com/en/rest/dependency-graph/dependency-review) | Dependency differences between commits | Evaluate as optional source; not a required dependency |
+| [deps.dev](https://github.com/google/deps.dev) | Package metadata and dependency relationships | Optional enrichment only; generated data CC BY 4.0, API terms apply |
+| [Using Others' Tests to Identify Breaking Updates](https://rebels.cs.uwaterloo.ca/papers/msr2020_mujahid.pdf) | Empirical downstream testing | Cite methodology precedent |
+
+## Data source change
+The [deps.dev announcement](https://blog.deps.dev/) dated December 4, 2026 states new resolved graphs ceased December 14, 2026 and existing graphs remain in the API until May 20, 2027. Direct requirements remain available. Do not build core graph or discovery features on these retiring endpoints.
+
+## Positioning
+The proposed product combines selected downstream repository histories, release-aligned declared compatibility, separately verified local experiments and portable evidence artifacts in a browser investigation workflow. This is a product hypothesis, not a proven novelty claim.
+
+## Remaining work
+Verify exact licenses at pinned revisions, inspect Crater, revdepcheck, ecosystem-ci and ecosyste.ms, and compare actual workflows. Correct any unverified bibliography entries in the preliminary research before review. Live API probes remain pending.

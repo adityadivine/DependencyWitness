@@ -2,17 +2,17 @@
 
 Updated: 2026-12-28
 
-M00: IN_PROGRESS. M01 through M10: NOT_STARTED.
+M00: COMPLETED (conditional maintainer acceptance). M01 through M10: NOT_STARTED.
 
 | Task | Status | Evidence |
 | --- | --- | --- |
-| M00-T01 | IN_PROGRESS | Remote main exists; dedicated branch created. Local toolchain inspection pending. |
-| M00-T02 | IN_PROGRESS | Preliminary literature search recorded in RESEARCH.md. |
-| M00-T03 | NOT_STARTED | API and historical data probes pending. |
-| M00-T04 | IN_PROGRESS | Initial PLAN.md and AGENTS.md drafted. |
-| M00-T05 | NOT_STARTED | Review and acceptance pending. |
+| M00-T01 | COMPLETED | Repository and environment inventory recorded. |
+| M00-T02 | DEFERRED | Preliminary related work documented; final source and license verification outstanding. |
+| M00-T03 | DEFERRED | Network restrictions prevent live API and browser CORS probes. |
+| M00-T04 | COMPLETED | Architecture, threat model and 29 implementation tasks drafted. |
+| M00-T05 | COMPLETED | Maintainer explicitly accepted conditional completion on 2026-12-28. |
 
-No application code or runtime tests yet. No build, API probe or isolation test has been executed. Originality and free-tier feasibility remain unverified.
+No application code, builds or runtime tests. Originality is not established. See docs/M00_ACCEPTANCE.md for mandatory deferred gates.
 
 ## Next execution checkpoint
-Complete M00-T01 and M00-T02, then validate public API behavior and historical manifest retrieval before finalizing the plan. Do not begin M01 until M00 acceptance criteria are met.
+Stop before M01. Await maintainer instruction after PR review. Start M01 on a new branch from merged main. Batch related changes into atomic commits; never rewrite remote history or push directly to main.
