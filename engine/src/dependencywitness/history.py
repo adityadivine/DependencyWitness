@@ -66,10 +66,14 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
     if not re.fullmatch(r"[a-f0-9]{40}", head):
         raise HistoryError("Only SHA-1 Git repositories are supported.")
     rows = (git("log", "--no-show-signature", "--no-notes", "--no-ext-diff",
-                "--no-textconv", "--format=%H %cI", "-n", str(limit), head, "--", manifest)
+                "--no-textconv", "--format=%H %cI", "-n", str(limit + 1), head, "--", manifest)
             or b"").decode().splitlines()
+    if not rows:
+        raise HistoryError("No historical manifest found at the selected path.")
+    truncated = len(rows) > limit
+    shallow = git("rev-parse", "--is-shallow-repository") == b"true\n"
     snapshots = []
-    for row in rows:
+    for row in rows[:limit]:
         sha, date = row.split(" ", 1)
         if not re.fullmatch(r"[a-f0-9]{40}", sha):
             raise HistoryError("Invalid commit identifier.")
@@ -104,4 +108,13 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
             snapshots.append(Snapshot(sha, date, digest, declarations))
         except (ValueError, TypeError, UnicodeError, RecursionError):
             snapshots.append(Snapshot(sha, date, digest, [], "Invalid manifest declarations."))
+    if truncated or shallow:
+        last = snapshots[-1]
+        reasons = [last.limitation] if last.limitation else []
+        if truncated:
+            reasons.append("History truncated at snapshot limit.")
+        if shallow:
+            reasons.append("Shallow repository; older history may be unavailable.")
+        snapshots[-1] = Snapshot(last.sha, last.committed_at, last.digest,
+                                 last.declarations, " ".join(reasons))
     return snapshots
