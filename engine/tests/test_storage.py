@@ -25,3 +25,11 @@ def test_storage_version(tmp_path):
         save(database, "fixture", b'{"id":"fixture"}')
     with pytest.raises(StorageError):
         load(database, "fixture")
+
+
+@pytest.mark.parametrize("payload", [b"null", b"[]", b"not JSON", b'{"id":"other"}'])
+def test_storage_rejects_corrupt_payload(tmp_path, payload):
+    database = tmp_path / "local.sqlite"
+    save(database, "fixture", payload)
+    with pytest.raises(StorageError):
+        load(database, "fixture")
