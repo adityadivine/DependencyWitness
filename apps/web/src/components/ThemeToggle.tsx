@@ -37,6 +37,20 @@ export function ThemeToggle() {
 
   const isDark = theme === 'dark';
 
+  function toggleTheme() {
+    const next: Theme = isDark ? 'light' : 'dark';
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    root.dataset.theme = next;
+    root.style.colorScheme = next;
+    setTheme(next);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
+  }
+
   return (
     <button
       type="button"
@@ -44,7 +58,7 @@ export function ThemeToggle() {
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       aria-pressed={isDark}
       title={isDark ? 'Light mode' : 'Dark mode'}
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
+      onClick={toggleTheme}
     >
       {isDark ? (
         <svg

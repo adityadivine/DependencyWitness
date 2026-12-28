@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { fetchPackage, type PackageMetadata } from './registry';
 import './app.css';
 import { SiteHeader } from './components/SiteHeader';
+import { SiteFooter } from './components/SiteFooter';
 import { LandingShowcase, QuickPackages } from './components/LandingShowcase';
 import { RepositoryHistory } from './RepositoryHistory';
 import { InvestigationLibrary } from './InvestigationLibrary';
@@ -60,29 +61,51 @@ function PackageExplorer() {
     <SiteHeader active="explorer" />
     <main className="shell">
     <section className="hero">
-      <div className="hero-bg" aria-hidden="true" />
-      <div className="hero-content">
-        <div className="hero-badge">Open Source · MIT · Local-First</div>
-        <h1 className="hero-title">Explore package history</h1>
-        <p className="hero-subtitle">Every dependency has a history. Investigate its impact across npm releases, exact Git commits, declared ranges, and isolated experiments.</p>
-        <form className="hero-search-form" onSubmit={e => {e.preventDefault(); void search();}}>
-          <label htmlFor="package" className="sr-only">npm package name</label>
-          <div className="command-bar">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="command-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="package" value={name} onChange={e=>setName(e.target.value)} placeholder="Search npm package (e.g. express, @types/node)" required/>
-            {loading && <button type="button" className="btn-secondary command-btn" onClick={()=>request.current?.abort()}>Cancel</button>}
-            <button type="submit" className="command-btn">{loading ? 'Searching…' : 'Explore package'}</button>
-          </div>
-        </form>
-        <QuickPackages onSelect={pkg => { void search(pkg); }} />
-        <p className="sr-only">Search for an npm package to evaluate declared compatibility and save evidence-backed investigations.</p>
+      <div className="hero-split">
+        <div className="hero-content">
+          <p className="hero-eyebrow">NPM · GITHUB · LOCAL GIT</p>
+          <h1 className="hero-title">Explore package history</h1>
+          <p className="hero-subtitle">Every dependency has a history. Investigate its impact across published releases, exact Git commits, declared ranges, and isolated experiments.</p>
+          <form className="hero-search-form" onSubmit={e => {e.preventDefault(); void search();}}>
+            <label htmlFor="package" className="sr-only">npm package name</label>
+            <div className="command-bar">
+              <input id="package" value={name} onChange={e=>setName(e.target.value)} placeholder="express, react, @types/node" required/>
+              {loading && <button type="button" className="btn-secondary command-btn" onClick={()=>request.current?.abort()}>Cancel</button>}
+              <button type="submit" className="command-btn">{loading ? 'Searching…' : 'Explore package'}</button>
+            </div>
+          </form>
+          <QuickPackages onSelect={pkg => { void search(pkg); }} />
+          <p className="sr-only">Search for an npm package to evaluate declared compatibility and save evidence-backed investigations.</p>
+        </div>
+        <a
+          href="https://github.com/adityadivine/DependencyWitness"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hero-mark-link"
+          aria-label="DependencyWitness repository on GitHub"
+        >
+          <img
+            src={`${import.meta.env.BASE_URL}github-dark.gif`}
+            alt=""
+            className="hero-mark hero-mark-dark"
+            width={220}
+            height={220}
+          />
+          <img
+            src={`${import.meta.env.BASE_URL}github-light.gif`}
+            alt=""
+            className="hero-mark hero-mark-light"
+            width={220}
+            height={220}
+          />
+        </a>
       </div>
     </section>
     <div role="status">{loading ? 'Retrieving registry metadata…' : ''}</div>
     {error && <p role="alert">{error}</p>}
     {data && <section className="panel" aria-labelledby="package-heading"><h2 id="package-heading" style={{marginTop:0}}>{data.name}</h2>{cached && <p role="status">Cached snapshot: live retrieval failed. Data may be stale.</p>}<p>{data.description}</p><p className="source">Latest tag: <code>{data.latest ?? 'Unavailable'}</code> · {data.releases.length} releases · <a href={data.sourceUrl}>Registry source</a> · Retrieved {data.retrievedAt}</p><div className="controls-row"><label><input type="checkbox" checked={prereleases} onChange={e=>{setPrereleases(e.target.checked);setPage(0);}}/> Include prereleases</label><label>Sort releases <select value={sort} onChange={e=>{setSort(e.target.value);setPage(0);}}><option value="date">Publication date</option><option value="version">Semantic version</option></select></label><label>Filter versions <input value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}} placeholder="e.g. 4.18"/></label></div><p role="status">{releases.length} matching releases</p><div className="table" role="region" tabIndex={0} aria-label="Published releases"><table><thead><tr><th scope="col">Version</th><th scope="col">Published (UTC)</th></tr></thead><tbody>{visible.map(r=><tr key={r.version}><td>{r.version}</td><td>{r.publishedAt ?? 'Unavailable'}</td></tr>)}</tbody></table></div><nav className="pagination" aria-label="Release pages"><button type="button" disabled={currentPage===0} onClick={()=>setPage(currentPage-1)}>Previous</button><span>Page {currentPage+1} of {pageCount}</span><button type="button" disabled={currentPage+1>=pageCount} onClick={()=>setPage(currentPage+1)}>Next</button></nav>{!releases.length && <p>No releases match your filters.</p>}</section>}
     {data && <RepositoryHistory key={data.name} metadata={data}/>}
-    {!data && !loading && !error && <LandingShowcase />}
-    <footer className="site-footer"><span>DependencyWitness · MIT License</span><span>Declared compatibility does not prove runtime compatibility.</span></footer>
+    {!data && !loading && !error && <LandingShowcase onSelectPackage={pkg => { void search(pkg); }} />}
+    <SiteFooter />
   </main></>;
 }

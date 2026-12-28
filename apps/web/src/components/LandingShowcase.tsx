@@ -6,8 +6,7 @@ export function QuickPackages({
   onSelect: (pkg: string) => void;
 }) {
   return (
-    <div className="quick-row" aria-label="Example npm packages">
-      <span className="quick-label">Try:</span>
+    <div className="quick-row" aria-label="Popular npm packages">
       {QUICK_PACKAGES.map((pkg) => (
         <button
           key={pkg}
@@ -22,167 +21,115 @@ export function QuickPackages({
   );
 }
 
-export function LandingShowcase() {
+export function LandingShowcase({
+  onSelectPackage,
+}: {
+  onSelectPackage: (pkg: string) => void;
+}) {
   return (
-    <div className="landing-sections">
-      {/* Subtle architectural product preview (explicitly illustrative, no live claims) */}
-      <figure
-        className="preview-window"
-        aria-label="Illustrative investigation workflow preview"
-      >
-        <div className="preview-chrome" aria-hidden="true">
-          <span className="preview-dot" />
-          <span className="preview-dot" />
-          <span className="preview-dot" />
-          <span className="preview-title">
-            dependencywitness · illustrative workflow preview
-          </span>
+    <div className="workbench-grid">
+      {/* Real actionable entry points — zero fake filler */}
+      <section className="workbench-card" aria-label="Quick start">
+        <div className="wb-card-head">
+          <span className="wb-label">Live npm Lookup</span>
+          <span className="wb-badge">No key required</span>
         </div>
-        <div className="preview-grid" aria-hidden="true">
-          <div className="preview-col">
-            <div className="preview-col-head">Manifest snapshots</div>
-            <div className="preview-item active">
-              <code>a1f9c2e4</code>
-              <span>package.json</span>
-            </div>
-            <div className="preview-item">
-              <code>8d3b70f1</code>
-              <span>package.json</span>
-            </div>
-            <div className="preview-item">
-              <code>4c02e9ab</code>
-              <span>package.json</span>
-            </div>
-          </div>
-          <div className="preview-col preview-col-wide">
-            <div className="preview-col-head">
-              Declared range vs. runtime evidence
-            </div>
-            <div className="preview-matrix-row">
-              <span className="preview-pkg">^4.18.0</span>
-              <span className="pill pill-ok">Satisfies 4.18.2</span>
-              <span className="pill pill-ok">Satisfies 4.21.0</span>
-              <span className="pill pill-err">Outside 5.0.0</span>
-            </div>
-            <div className="preview-matrix-row">
-              <span className="preview-pkg">Experiment</span>
-              <span className="pill pill-neutral">Baseline pass</span>
-              <span className="pill pill-warn">Inconclusive</span>
-              <span className="pill pill-neutral">Isolated</span>
-            </div>
-            <div className="preview-note">
-              Illustrative layout only — search a package above to inspect real
-              npm and GitHub evidence.
-            </div>
-          </div>
-          <div className="preview-col">
-            <div className="preview-col-head">Provenance</div>
-            <div className="preview-kv">
-              <span>Commit</span>
-              <code>exact SHA</code>
-            </div>
-            <div className="preview-kv">
-              <span>Digest</span>
-              <code>sha256:…</code>
-            </div>
-            <div className="preview-kv">
-              <span>Sandbox</span>
-              <code>network=none</code>
-            </div>
-          </div>
+        <p className="wb-desc">
+          Fetch real release history, publication dates, and prerelease tags
+          directly from the npm registry, then trace GitHub manifests.
+        </p>
+        <div className="wb-actions">
+          <button
+            type="button"
+            className="wb-action-row"
+            onClick={() => onSelectPackage('express')}
+          >
+            <span className="wb-action-main">
+              <code>express</code>
+              <span className="wb-action-sub">4.x → 5.x major migration</span>
+            </span>
+            <span className="wb-arrow" aria-hidden="true">→</span>
+          </button>
+          <button
+            type="button"
+            className="wb-action-row"
+            onClick={() => onSelectPackage('react')}
+          >
+            <span className="wb-action-main">
+              <code>react</code>
+              <span className="wb-action-sub">Release timeline & ranges</span>
+            </span>
+            <span className="wb-arrow" aria-hidden="true">→</span>
+          </button>
+          <button
+            type="button"
+            className="wb-action-row"
+            onClick={() => onSelectPackage('vite')}
+          >
+            <span className="wb-action-main">
+              <code>vite</code>
+              <span className="wb-action-sub">Rapid minor & major cadence</span>
+            </span>
+            <span className="wb-arrow" aria-hidden="true">→</span>
+          </button>
         </div>
-      </figure>
-
-      {/* 3-column engineering capability strip */}
-      <section className="feature-grid" aria-label="Core capabilities">
-        <article className="feature-card">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="feature-icon"
-          >
-            <circle cx="12" cy="12" r="3" />
-            <path d="M3 12h6M15 12h6" />
-          </svg>
-          <h3>Exact-commit history</h3>
-          <p>
-            Retrieve path-specific manifests pinned to exact Git commit SHAs
-            with timestamps, source URLs, and SHA-256 content hashes.
-          </p>
-        </article>
-        <article className="feature-card">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="feature-icon"
-          >
-            <rect x="3" y="4" width="18" height="16" rx="2" />
-            <path d="M3 10h18M9 4v16" />
-          </svg>
-          <h3>Declared vs. verified</h3>
-          <p>
-            Evaluate npm semver ranges separately from runtime compatibility so
-            range satisfaction is never mistaken for test proof.
-          </p>
-        </article>
-        <article className="feature-card">
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="feature-icon"
-          >
-            <path d="M12 3l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V7l8-4z" />
-          </svg>
-          <h3>Isolated experiments</h3>
-          <p>
-            Run approval-gated baseline and candidate checks inside fail-closed
-            Docker or Podman containers with strict resource limits.
-          </p>
-        </article>
       </section>
 
-      {/* Compact workflow strip */}
-      <section className="workflow-strip" aria-label="Investigation workflow">
-        <div className="workflow-step">
-          <span className="workflow-num">01</span>
-          <strong>Search package</strong>
-          <span>Load real npm releases & dates</span>
+      <section className="workbench-card" aria-label="Investigations and reports">
+        <div className="wb-card-head">
+          <span className="wb-label">Investigations & Graph</span>
+          <span className="wb-badge">IndexedDB</span>
         </div>
-        <div className="workflow-step">
-          <span className="workflow-num">02</span>
-          <strong>Trace commits</strong>
-          <span>Pin exact historical manifests</span>
+        <p className="wb-desc">
+          Inspect saved compatibility reports, declared vs. verified metrics,
+          migration transitions, and the interactive relationship graph.
+        </p>
+        <div className="wb-actions">
+          <a href="#/investigations" className="wb-action-row">
+            <span className="wb-action-main">
+              <strong>Open saved investigations</strong>
+              <span className="wb-action-sub">
+                Manage local reports or import JSON artifacts
+              </span>
+            </span>
+            <span className="wb-arrow" aria-hidden="true">→</span>
+          </a>
+          <a href="#/investigations" className="wb-action-row">
+            <span className="wb-action-main">
+              <strong>Inspect synthetic example report</strong>
+              <span className="wb-action-sub">
+                Metrics strip, timeline, and relationship graph
+              </span>
+            </span>
+            <span className="wb-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
-        <div className="workflow-step">
-          <span className="workflow-num">03</span>
-          <strong>Compare ranges</strong>
-          <span>Export matrix & evidence CSV</span>
+      </section>
+
+      <section className="workbench-card wb-card-wide" aria-label="Local CLI engine">
+        <div className="wb-card-head">
+          <span className="wb-label">Local Engine & Isolated Verification</span>
+          <span className="wb-badge">Python · Docker · Optional AI</span>
         </div>
-        <div className="workflow-step">
-          <span className="workflow-num">04</span>
-          <strong>Save & inspect</strong>
-          <span>Metrics, graph & local JSON</span>
+        <div className="cli-strip">
+          <div className="cli-item">
+            <span className="cli-title">Analyze local Git history</span>
+            <code className="cli-cmd">
+              uv run dependencywitness investigate ./repo express --output out.json
+            </code>
+          </div>
+          <div className="cli-item">
+            <span className="cli-title">Verify container isolation</span>
+            <code className="cli-cmd">
+              uv run dependencywitness experiment preflight --image node:22-alpine
+            </code>
+          </div>
+          <div className="cli-item">
+            <span className="cli-title">Run local RAG / AI doctor</span>
+            <code className="cli-cmd">
+              uv run dependencywitness ai doctor
+            </code>
+          </div>
         </div>
       </section>
     </div>
