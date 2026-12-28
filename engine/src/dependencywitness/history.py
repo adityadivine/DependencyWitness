@@ -49,7 +49,8 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
             raise HistoryError("History time budget exhausted.")
         try:
             result = subprocess.run(
-                ["git", "--no-pager", "--literal-pathspecs", "-C", str(root), *args],
+                ["git", "--no-pager", "--literal-pathspecs", "-c", "protocol.allow=never",
+                 "-c", "protocol.file.allow=never", "-C", str(root), *args],
                 env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 timeout=min(remaining, 10), check=False,
             )
@@ -64,7 +65,8 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
     head = (git("rev-parse", "--verify", "HEAD^{commit}") or b"").decode().strip()
     if not re.fullmatch(r"[a-f0-9]{40}", head):
         raise HistoryError("Only SHA-1 Git repositories are supported.")
-    rows = (git("log", "--format=%H %cI", "-n", str(limit), head, "--", manifest)
+    rows = (git("log", "--no-show-signature", "--no-notes", "--no-ext-diff",
+                "--no-textconv", "--format=%H %cI", "-n", str(limit), head, "--", manifest)
             or b"").decode().splitlines()
     snapshots = []
     for row in rows:

@@ -53,3 +53,24 @@ def test_history(tmp_path):
     original = output.read_bytes()
     assert runner.invoke(app, args).exit_code == 1
     assert output.read_bytes() == original
+
+
+def test_history_ignores_worktree_and_bounds_blobs(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args])
+
+    git("init")
+    git("config", "user.email", "fixture@example.invalid")
+    git("config", "user.name", "Fixture")
+    manifest = tmp_path / "package.json"
+    manifest.write_bytes(b"x" * (1024 * 1024 + 1))
+    git("add", "package.json")
+    git("commit", "-m", "oversized")
+    manifest.write_text("not JSON")
+    git("commit", "-am", "invalid")
+    manifest.write_text('{"dependencies":{"express":"^5"}}')
+    snapshots = history(tmp_path, package="express")
+    assert len(snapshots) == 2
+    assert snapshots[0].limitation == "Invalid manifest declarations."
+    assert snapshots[1].limitation == "Manifest exceeds 1 MiB."
+    assert all(not item.declarations for item in snapshots)
