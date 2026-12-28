@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: MERGED via PR #16 at 88555d1. M13: MERGED via PR #17 at 6c5a27c. M14: IMPLEMENTED AND LOCALLY VERIFIED on feat/m14-local-api-and-ai-client. M15 through M16: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: MERGED via PR #16 at 88555d1. M13: MERGED via PR #17 at 6c5a27c. M14: MERGED via PR #18 at ba19da9. M15: IMPLEMENTED AND LOCALLY VERIFIED on feat/m15-advanced-ai-intelligence. M16: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -289,3 +289,15 @@ Implemented:
 Local verification:
 - `uv --directory engine run pytest -q tests/test_ai_foundation.py tests/test_ai_rag.py tests/test_ai_qa.py tests/test_ai_agents.py tests/test_ai_api.py`: `29 passed in 2.51s`
 - `pnpm.cmd check`: ESLint, `tsc --noEmit`, 64 Vitest tests, Vite build passed.
+
+## M15 advanced AI intelligence
+
+Branch: `feat/m15-advanced-ai-intelligence`, base: `ba19da9` (`origin/main`, PR #18 squash merge).
+
+Implemented:
+- `engine/src/dependencywitness/ai/chains/summarization.py`: `cross_repository_search()` (per-repository grouping with historical cutoff enforcement), `analyze_compatibility_failure()` (epistemic label `hypothesis`), and `build_migration_guidance()` (separating observed citations from AI suggestions, `modifies_repository=False`).
+- Tests: `engine/tests/test_ai_intelligence.py` (2 deterministic tests).
+
+Local verification:
+- `uv --directory engine run ruff check src tests`: `All checks passed!`
+- `uv --directory engine run pytest -q tests/test_ai_*.py`: `31 passed in 1.92s`
