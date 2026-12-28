@@ -41,3 +41,7 @@ M02 live probe 52300288545 passed; foundation checks 52300169850 passed. Added v
 M02 foundation checks 52300544286 and live registry probe 52300544410 passed. Browser probe 52300544467 failed before application execution because Playwright 1.56.1 does not support Ubuntu 26.04. Pinned browser runner to Ubuntu 24.04; rerun pending.
 
 Browser run 52300715006 reached live Express and scoped package results and version filtering, but offline replay assertion timed out. Possible HTTP cache reuse; bypass HTTP cache for explicit registry refresh, verify local snapshot and force network failure in browser probe. Rerun required; root cause not yet confirmed.
+
+## M02 acceptance
+
+COMPLETED: M02-T01, M02-T02, M02-T03 initial package explorer scope. D00-03 live registry probe 52301128576, browser probe 52301128509 and foundation checks 52301128430 passed. Offline replay verified with forced network failure. Screenshot generated, visual review pending. Cache holds one package; timeout fallback and broader semver edge cases remain improvements. Next execution checkpoint: M03-T01 GitHub historical manifest adapter, after merge.
