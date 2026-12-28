@@ -20,3 +20,7 @@ If a gate cannot be verified, mark it blocked and obtain explicit maintainer app
 
 ## Verification
 Documentation only. No application runtime tests or builds executed. No merge or deployment authorized. M01 must not begin in this session.
+
+## D00-01 further deferral
+
+On 2026-12-28 the maintainer explicitly approved deferring the remaining audit. Project MIT license and pinned upstream license checks are recorded; dependency metadata inventory has been reviewed at a preliminary level. Full notices, redistribution obligations, ambiguous metadata and bibliography verification remain deferred to M09 before public distribution/release. No novelty claim or legal clearance is implied. D00-05 and other gates remain unchanged.
