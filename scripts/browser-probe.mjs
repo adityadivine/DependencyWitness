@@ -1,5 +1,5 @@
 import { chromium } from 'playwright';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 const previewUrl = process.env.DW_PREVIEW_URL ?? 'http://127.0.0.1:4173';
 const browser=await chromium.launch({headless:true});
 try {
@@ -101,12 +101,18 @@ try {
   const report = matrixPage.getByRole('region', {name: 'Investigation report'});
   await report.getByRole('heading', {name: 'Timeline'}).waitFor();
   await report.getByText('inconclusive · 1', {exact: true}).waitFor();
+  const finding = report.locator('details').filter({has: matrixPage.locator('summary', {hasText: 'sample/project · 4.18.2 · inconclusive'})});
+  await finding.locator('summary').click();
+  await finding.getByText('Unsupported npm declaration range.', {exact: true}).waitFor();
+  await finding.getByText(/SHA-256/).waitFor();
+  if (await finding.getByRole('link', {name: 'Source'}).count() !== 2) throw new Error('Missing saved finding evidence');
   await report.getByLabel('Investigation name').fill('Browser round trip');
   await report.getByRole('button', {name: 'Rename', exact: true}).click();
   await report.getByRole('heading', {name: 'Browser round trip'}).waitFor();
   const jsonDownload = matrixPage.waitForEvent('download');
   await report.getByRole('button', {name: 'Export investigation JSON'}).click();
   const json = await readFile(await (await jsonDownload).path());
+  await writeFile('investigation-export.json', json);
   const artifact = JSON.parse(json);
   if (artifact.schemaVersion !== '1.0.0' || artifact.findings.length !== 1 ||
       artifact.snapshots[0].commitSha !== commits[1].sha) throw new Error('Export lacked the filtered finding or exact commit');
@@ -119,6 +125,45 @@ try {
   await matrixPage.getByRole('button', {name: 'Show example report'}).click();
   await matrixPage.getByText(/Synthetic example/).waitFor();
   console.log('Saved investigation reload, rename, JSON export/import, delete and example report passed');
+  const example = matrixPage.getByRole('region', {name: 'Example report'});
+  await example.getByText('Published 1.2.0', {exact: false}).waitFor();
+  await example.getByText(/Manifest at aaaaaaaa/).waitFor();
+  await example.locator('summary').filter({hasText:'example/project · 1.2.0 · declared compatible'}).click();
+  await example.getByText('Synthetic data for demonstration.', {exact:true}).waitFor();
+  await matrixPage.setViewportSize({width:390,height:844});
+  if (await matrixPage.evaluate(() => document.documentElement.scrollWidth > innerWidth)) throw new Error('Report overflows mobile viewport');
+  const storage = await matrixPage.evaluate(async () => {
+    const db = await new Promise((resolve,reject) => {
+      const req = indexedDB.open('dependencywitness-investigations');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const result = {version:db.version,keyPath:db.transaction('investigations').objectStore('investigations').keyPath};
+    db.close();
+    return result;
+  });
+  if (storage.version !== 1 || storage.keyPath !== 'id') throw new Error('Unexpected IndexedDB schema');
+  const upload = matrixPage.getByLabel('Import investigation JSON');
+  const importData = async data => upload.setInputFiles({name:'investigation.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+  await importData(artifact);
+  await matrixPage.getByRole('alert').filter({hasText:'already saved'}).waitFor();
+  await importData({...artifact,schemaVersion:'2.0.0'});
+  await matrixPage.getByRole('alert').filter({hasText:'unsupported schema version'}).waitFor();
+  await upload.setInputFiles({name:'large.json',mimeType:'application/json',buffer:Buffer.alloc(2*1024*1024+1,32)});
+  await matrixPage.getByRole('alert').filter({hasText:'2 MiB'}).waitFor();
+  await matrixPage.evaluate(() => {
+    const original = IDBObjectStore.prototype.add;
+    IDBObjectStore.prototype.add = function() {
+      throw new DOMException('Simulated storage quota exceeded','QuotaExceededError');
+    };
+    window.restoreStorageAdd = () => { IDBObjectStore.prototype.add = original; };
+  });
+  await importData({...artifact,id:'quota-test'});
+  await matrixPage.getByRole('alert').waitFor();
+  await matrixPage.evaluate(() => window.restoreStorageAdd());
+  await importData({...artifact,id:'quota-test'});
+  await matrixPage.getByText('Investigation imported.',{exact:true}).waitFor();
+  console.log('Report evidence, synthetic timeline, IndexedDB reopening and import failure recovery passed');
   await matrixPage.close();
   await page.getByLabel('npm package name').fill('@types/node');
   await page.getByRole('button',{name:'Explore package'}).click();

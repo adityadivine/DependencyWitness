@@ -38,6 +38,12 @@ jobs:
           done
           cd /tmp/dw-browser
           DW_PREVIEW_URL=http://127.0.0.1:4173/DependencyWitness/ node browser-probe.mjs
+      - uses: astral-sh/setup-uv@v6
+      - name: Validate actual browser export in Python
+        working-directory: engine
+        run: |
+          uv sync --locked --python 3.12
+          uv run --locked python -c 'import json; from dependencywitness.contracts import validate_investigation, check_historical_references; data=json.load(open("/tmp/dw-browser/investigation-export.json")); schema=json.load(open("../packages/contracts/schemas/investigation-v1.json")); validate_investigation(data,schema); errors=check_historical_references(data); assert not errors, errors; print("Browser export passed Python structural and historical reference validation")'
       - uses: actions/upload-artifact@v4
         with:
           name: mobile-explorer-probe

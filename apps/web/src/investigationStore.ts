@@ -51,7 +51,8 @@ async function transact<T>(
             : (transaction.error ??
                 new Error('Investigation storage was interrupted.')),
         );
-      work(
+      try {
+        work(
         transaction.objectStore(storeName),
         (value) => {
           result = value;
@@ -60,7 +61,11 @@ async function transact<T>(
           message = error;
           transaction.abort();
         },
-      );
+        );
+      } catch (error) {
+        message = error instanceof Error ? error.message : 'Investigation storage failed.';
+        transaction.abort();
+      }
     });
   } finally {
     database.close();
