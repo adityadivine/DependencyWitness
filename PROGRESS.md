@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01: IN_PROGRESS. M02 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: acceptance checks passed on feat/m03-repository-history, PR #6 pending maintainer review and merge. M04 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -45,3 +45,21 @@ Browser run 52300715006 reached live Express and scoped package results and vers
 ## M02 acceptance
 
 COMPLETED: M02-T01, M02-T02, M02-T03 initial package explorer scope. D00-03 live registry probe 52301128576, browser probe 52301128509 and foundation checks 52301128430 passed. Offline replay verified with forced network failure. Screenshot generated, visual review pending. Cache holds one package; timeout fallback and broader semver edge cases remain improvements. Next execution checkpoint: M03-T01 GitHub historical manifest adapter, after merge.
+
+M03 in progress: exact SHA manifest adapter, bounded repository history UI and observed dependency changes implemented. CI and live GitHub verification pending. Initial UI retrieves at most 10 snapshots per investigation, one repository at a time; no runtime compatibility claims.
+
+## M03 continuation
+
+Baseline PR head 539a8ca passed Foundation checks (52303005076) and the existing npm browser probe (52303005080). That browser run predates GitHub history coverage.
+
+The history client pins each repository to its default-branch head before paging. It follows page availability from GitHub's Link header while constructing requests on the fixed API host. An investigation supports five repositories and 30 commits per repository with a shared manifest path. A batch stops after 40 requests, after 45 seconds, on cancellation, or on API throttling. Each request has a 12-second timeout. Continue history resumes in memory. GitHub requests are anonymous and sequential, so a shared IP quota can require waiting for a reset.
+
+Exact-commit evidence records repository, path, commit SHA, commit and retrieval timestamps, source URL and SHA-256 of the retrieved bytes. Manifest data is limited to 1 MiB and each API response to 2 MiB. Missing, malformed and oversized manifests remain explicit gaps in the timeline. Comparisons require both adjacent manifests. History covers the selected path and default-branch ancestry. Path renames are not followed automatically.
+
+D00-05 primary-source comparison and source terms are recorded in docs/RELATED_WORK.md and docs/DATA_SOURCES.md. M03 displays evidence on demand. Persistent investigations and artifact export are scheduled for M05.
+
+Next checkpoint: start M04 from the merged main branch after the maintainer reviews and squash merges PR #6.
+
+Local verification passed: pinned pnpm check (lint, typecheck, 23 tests, production build), locked Python Ruff and pytest (4 tests), and Playwright with Chromium-based Edge at 1280px and 390px. The browser retrieved live Express and PillarJS Router histories, read exposed Link and rate-limit headers, checked exact-SHA provenance and SHA-256, appended an older page without replacing earlier evidence, and reran the npm explorer and offline replay. Rate-limit and malformed-response behavior are exercised with deterministic fixtures.
+
+Hosted verification passed for implementation commit 0863fe4. Foundation checks run 52305168955 passed both web and engine jobs. Browser explorer probe run 52305168981 passed the live GitHub and npm Chromium workflows. D00-04 and D00-05 are satisfied for the current retrieval and display scope. The maintainer's M09 dependency license audit deferral still applies.

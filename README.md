@@ -47,7 +47,7 @@ DependencyWitness aims to make software dependency history observable, explainab
 
 ## Project Status
 
-DependencyWitness is implementing its first functional milestone: npm package and release exploration. Historical repository analysis remains planned.
+DependencyWitness supports npm package and release exploration. Historical repository analysis is in development on the M03 feature branch.
 
 Development will follow a structured milestone based roadmap, with an emphasis on correctness, maintainability, security, accessibility, and reproducibility.
 
@@ -63,7 +63,7 @@ Aditya Raj
 
 ## Development setup
 
-Package explorer preview: search an npm package, inspect release dates, filter versions, and replay the most recent cached snapshot when the registry is unavailable. Historical repository analysis is not implemented yet.
+Search an npm package, inspect release dates, filter versions, and replay the most recent cached snapshot when the registry is unavailable. The repository history preview accepts up to five public GitHub repositories with a shared manifest path. Continue history to retrieve older commits or resume an interrupted batch. Changes to declared ranges are evidence about the manifest at those commits. Runtime compatibility requires separate testing.
 
 Requirements: Node.js 22+, pnpm 10.12.1, Python 3.11+ and uv.
 
