@@ -29,3 +29,5 @@ Verified pinned LICENSE files for revdeps, git-pkgs and deps.dev. Dependency inv
 Latest three runs 52298264000, 52298255774 and 52298125695 passed. Added readable public license metadata to CI logs because artifact ZIP contents cannot be inspected directly through the available interface. Review remains pending; PR #3 stays draft.
 
 Run 52298798465 passed. Reviewed license logs and identified GPLv3+ rfc3987, MPL-2.0 fqdn and metadata ambiguities. Documented remediation and notice review; D00-01 remains open.
+
+Maintainer explicitly selected MIT instead of Apache-2.0 on 2026-12-28. Updated project license and package metadata; upstream licenses unchanged. Verify locked CI after metadata change.

@@ -8,7 +8,7 @@ Status: proposed. Each task requires recorded verification before completion.
 | M01-T02 | uv Python project and Typer CLI | CLI help and pytest pass |
 | M01-T03 | Versioned JSON Schema contracts and fixtures | Both runtimes accept valid fixtures and reject invalid ones |
 | M01-T04 | Formatting, lint, type checks and CI | All checks pass on PR |
-| M01-T05 | Apache 2.0 license, contribution and architecture docs | License text and commands reviewed |
+| M01-T05 | MIT license, contribution and architecture docs | License text and commands reviewed |
 | M02-T01 | npm registry adapter | Scoped names, malformed responses, cancellation and errors tested |
 | M02-T02 | Release explorer | Real release dates, semver sorting and prerelease filtering |
 | M02-T03 | Cache and freshness | Offline replay and explicit stale indicators |

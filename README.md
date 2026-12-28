@@ -53,7 +53,7 @@ Development will follow a structured milestone based roadmap, with an emphasis o
 
 ## License
 
-This project is intended to be licensed under the Apache License 2.0.
+This project is intended to be licensed under the MIT.
 
 ## Author
 
