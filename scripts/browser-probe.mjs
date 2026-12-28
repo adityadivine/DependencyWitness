@@ -159,7 +159,7 @@ try {
     window.restoreStorageAdd = () => { IDBObjectStore.prototype.add = original; };
   });
   await importData({...artifact,id:'quota-test'});
-  await matrixPage.getByRole('alert').waitFor();
+  await matrixPage.getByRole('alert').filter({hasText:'Simulated storage quota exceeded'}).waitFor();
   await matrixPage.evaluate(() => window.restoreStorageAdd());
   await importData({...artifact,id:'quota-test'});
   await matrixPage.getByText('Investigation imported.',{exact:true}).waitFor();

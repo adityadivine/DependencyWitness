@@ -102,12 +102,16 @@ export async function saveInvestigation(data: Investigation) {
           );
           return;
         }
-        store.add({
-          id: data.id,
-          title: data.package.name,
-          data,
-        } satisfies SavedInvestigation);
-        done(undefined);
+        try {
+          store.add({
+            id: data.id,
+            title: data.package.name,
+            data,
+          } satisfies SavedInvestigation);
+          done(undefined);
+        } catch (error) {
+          fail(error instanceof Error ? error.message : 'Investigation storage failed.');
+        }
       };
     };
   });
