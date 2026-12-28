@@ -1,6 +1,11 @@
 name: Browser explorer probe
 on:
   workflow_dispatch:
+    inputs:
+      live_github:
+        description: Run additional live GitHub CORS and history checks
+        type: boolean
+        default: true
   pull_request:
     paths:
       - apps/web/**
@@ -28,14 +33,19 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Run browser probe
+        env:
+          DW_LIVE_GITHUB: ${{ github.event_name == 'workflow_dispatch' && inputs.live_github }}
         run: |
           pnpm --filter @dependencywitness/web exec vite preview --host 127.0.0.1 --port 4173 --strictPort --base /DependencyWitness/ &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=false
           for i in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4173/DependencyWitness/ >/dev/null; then break; fi
+            if curl -fs --max-time 2 http://127.0.0.1:4173/DependencyWitness/ >/dev/null; then ready=true; break; fi
+            if ! kill -0 "$server" 2>/dev/null; then echo 'Preview server exited'; exit 1; fi
             sleep 1
           done
+          if [ "$ready" != true ]; then echo 'Preview server readiness timed out'; exit 1; fi
           cd /tmp/dw-browser
           DW_PREVIEW_URL=http://127.0.0.1:4173/DependencyWitness/ node browser-probe.mjs
       - uses: astral-sh/setup-uv@v6

@@ -104,3 +104,7 @@ M05 continuation: Foundation run 52310423169 passed; browser run 52310423170 pas
 ## M05 acceptance
 
 M05-T01 through T04: completed for the current browser MVP scope. Foundation checks 52310932712 and full Chromium/Python workflow 52310932783 passed on b2b347a. The browser exercised live GitHub history, matrix, saved report evidence, synthetic timeline, desktop/mobile layout, initial IndexedDB v1 creation and reopening, duplicate/version/size import rejection, simulated quota failure and recovery, JSON round trip and repository subpath routing. Actual exported JSON passed Python structural and historical reference validation. No previous application database version exists; future migrations require separate tests. Quota failure was simulated, not physical disk exhaustion. Static preview verified; public Pages deployment not performed. Screenshot artifact generated but not manually visually reviewed. Next checkpoint: M06 local Git analysis after maintainer squash merges PR #8. M09 audit deferral remains unchanged.
+
+## Browser CI rate-limit follow-up
+
+PR browser verification uses the existing GitHub matrix fixture and retains investigation persistence, import/export and Python validation. The live GitHub CORS and multi-repository pagination check remains available through manual workflow dispatch with live_github enabled; exhausted quota fails that explicit check with a distinct diagnostic. Live npm checks remain unchanged. Preview readiness is now bounded and fails explicitly. Hosted verification pending; no new acceptance results claimed.
