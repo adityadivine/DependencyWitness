@@ -33,7 +33,12 @@ def test_history(tmp_path):
     assert snapshots[1].declarations[0]["range"] == "^5.0.0"
     assert snapshots[2].sha == first_sha
     assert snapshots[2].digest == hashlib.sha256(first).hexdigest()
-    assert len(history(tmp_path, limit=1)) == 1
+    bounded = history(tmp_path, limit=1)
+    assert len(bounded) == 1
+    assert "History truncated" in bounded[0].limitation
+    assert "History truncated" not in (snapshots[-1].limitation or "")
+    with pytest.raises(HistoryError, match="No historical manifest"):
+        history(tmp_path, "missing.json")
     with pytest.raises(HistoryError):
         history(tmp_path, "../package.json")
     with pytest.raises(HistoryError):
