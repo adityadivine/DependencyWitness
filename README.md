@@ -47,13 +47,13 @@ DependencyWitness aims to make software dependency history observable, explainab
 
 ## Project Status
 
-DependencyWitness is currently in its initial research and architecture planning phase.
+DependencyWitness is implementing its first functional milestone: npm package and release exploration. Historical repository analysis remains planned.
 
 Development will follow a structured milestone based roadmap, with an emphasis on correctness, maintainability, security, accessibility, and reproducibility.
 
 ## License
 
-This project is intended to be licensed under the MIT.
+This project is licensed under the MIT License.
 
 ## Author
 
@@ -63,7 +63,7 @@ Aditya Raj
 
 ## Development setup
 
-Foundation preview; package exploration and historical analysis are not implemented yet.
+Package explorer preview: search an npm package, inspect release dates, filter versions, and replay the most recent cached snapshot when the registry is unavailable. Historical repository analysis is not implemented yet.
 
 Requirements: Node.js 22+, pnpm 10.12.1, Python 3.11+ and uv.
 
