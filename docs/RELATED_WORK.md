@@ -28,3 +28,14 @@ Verified license files at these exact revisions on 2026-12-28:
 - [deps.dev](https://github.com/google/deps.dev/blob/d305aa4f6a175b8ff74afb63b2fe4c23b1ad8e96/LICENSE): Apache-2.0 for source code; separate data terms apply.
 
 No upstream code copied.
+
+## M03 primary-source comparison
+
+| Project | Workflow overlap | DependencyWitness scope |
+| --- | --- | --- |
+| [Crater](https://github.com/rust-lang/crater#readme) | Builds and tests Rust crates under two toolchains, isolates runs in containers and reports regressions | The browser retrieves npm declarations at historical commits. Controlled experiments belong to the local engine. |
+| [revdepcheck](https://github.com/r-lib/revdepcheck#readme) | Checks each R reverse dependency against both the CRAN release and a development version, then reports differences | Treat baseline comparison as established practice when implementing local experiments. |
+| [Vite ecosystem CI](https://github.com/vitejs/vite-ecosystem-ci) | Maintains a curated ecosystem test suite for assessing changes in Vite | Repository history is selected by the investigator and derived from manifest changes. |
+| [ecosyste.ms](https://ecosyste.ms/) | Indexes repositories, packages and commit activity, and offers archive, dependency and diff tooling | Retrieve evidence directly from GitHub and npm for the selected investigation. |
+
+The historical tracking overlap with git-pkgs and the experiment overlap with revdeps, Crater, revdepcheck and Vite ecosystem CI preclude novelty claims for those individual capabilities. The comparisons describe documented workflows. No upstream implementation was incorporated.

@@ -1,29 +1,382 @@
-import { useEffect,useRef,useState } from 'react';
-import { parseRepository,listManifestCommits,fetchManifest,type ManifestSnapshot } from './github';
+import { useEffect, useRef, useState } from 'react';
+import {
+  GitHubHistoryClient,
+  GitHubRequestError,
+  categories,
+  historyPageLimit,
+  historyPageSize,
+  manifestPath,
+  parseRepository,
+  repositoryLimit,
+  requestLimit,
+  type ManifestCommit,
+  type ManifestSnapshot,
+  type Repository,
+} from './github';
 import { compareSnapshots } from './history';
-export function RepositoryHistory({packageName}:{packageName:string}){
- const [repo,setRepo]=useState(''),[path,setPath]=useState('package.json');
- const [snapshots,setSnapshots]=useState<ManifestSnapshot[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
- const active=useRef<AbortController|null>(null);
- useEffect(()=>()=>active.current?.abort(),[]);
- async function investigate(){
-   active.current?.abort();const controller=new AbortController();active.current=controller;
-   setBusy(true);setError('');setSnapshots([]);
-   const timer=setTimeout(()=>controller.abort(),45000);
-   try{
-     const repository=parseRepository(repo);
-     const commits=await listManifestCommits(repository,path,controller.signal);
-     for(const commit of commits.slice(0,10)){
-       const snapshot=await fetchManifest(repository,path,commit,controller.signal);
-       if(active.current!==controller)return;
-       setSnapshots(previous=>[...previous,snapshot]);
-     }
-     if(!commits.length)setError('No manifest history found.');
-   }catch(e){if(active.current===controller)setError(controller.signal.aborted?'History retrieval cancelled or timed out.':e instanceof Error?e.message:'History retrieval failed.');}
-   finally{clearTimeout(timer);if(active.current===controller)setBusy(false);}
- }
- return <section className="history"><h2>Repository history</h2><p>Inspect up to 10 recent manifest commits for {packageName}. Declared ranges are not verified runtime compatibility.</p>
- <form onSubmit={e=>{e.preventDefault();void investigate();}}><label>Public GitHub repository<input required value={repo} onChange={e=>setRepo(e.target.value)} placeholder="owner/repository"/></label><label>Manifest path<input required value={path} onChange={e=>setPath(e.target.value)}/></label><button disabled={busy}>Investigate history</button>{busy&&<button type="button" onClick={()=>active.current?.abort()}>Cancel</button>}</form>
- <p role="status">{busy?'Retrieving history… ':''}{snapshots.length} snapshots retrieved</p>{error&&<p role="alert">{error} Partial results may be incomplete.</p>}
- {snapshots.length>0&&<div className="table"><table><thead><tr><th>Commit</th><th>Date</th><th>Declared ranges</th><th>Observed changes from older snapshot</th></tr></thead><tbody>{snapshots.map((s,i)=><tr key={s.sha}><td><a href={s.sourceUrl}>{s.sha.slice(0,8)}</a></td><td>{s.committedAt}</td><td>{Object.entries(s.declarations).filter(([k])=>k.slice(k.indexOf(':')+1)===packageName).map(([k,v])=><div key={k}>{k.split(':')[0]}: {v}</div>)}{!Object.keys(s.declarations).some(k=>k.slice(k.indexOf(':')+1)===packageName)&&'Not declared'}</td><td>{snapshots[i+1]?compareSnapshots(snapshots[i+1]!,s,packageName).map((c,j)=><div key={j}>{c.kind}: {c.before??'absent'} → {c.after??'absent'}</div>):'Older snapshot not retrieved'}</td></tr>)}</tbody></table></div>}</section>;
+
+interface HistoryRow extends ManifestCommit {
+  snapshot?: ManifestSnapshot;
+  issue?: string;
+}
+interface RepositoryResult {
+  repository: Repository;
+  path: string;
+  rows: HistoryRow[];
+  pending: ManifestCommit[];
+  page: number;
+  next: boolean;
+  anchor?: string;
+  issue?: string;
+}
+
+function parseTargets(input: string, path: string): RepositoryResult[] {
+  manifestPath(path);
+  const lines = input
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!lines.length || lines.length > repositoryLimit)
+    throw new Error('Enter one to five public GitHub repositories.');
+  const repositories = new Map<string, Repository>();
+  for (const line of lines) {
+    const repository = parseRepository(line);
+    repositories.set(
+      (repository.owner + '/' + repository.name).toLowerCase(),
+      repository,
+    );
+  }
+  return Array.from(repositories.values(), (repository) => ({
+    repository,
+    path,
+    rows: [],
+    pending: [],
+    page: 1,
+    next: true,
+  }));
+}
+
+function hasMore(result: RepositoryResult) {
+  return (
+    result.pending.length > 0 ||
+    (result.next && result.page <= historyPageLimit)
+  );
+}
+
+function RepositoryEvidence({
+  result,
+  packageName,
+}: {
+  result: RepositoryResult;
+  packageName: string;
+}) {
+  const { repository, path, rows } = result;
+  return (
+    <article>
+      <h3>
+        {repository.owner}/{repository.name}
+      </h3>
+      <p>
+        <code>{path}</code> · {rows.length} commits inspected
+      </p>
+      {result.issue && <p role="alert">{result.issue}</p>}
+      {result.next && result.page > historyPageLimit && (
+        <p>
+          More commits exist beyond the {historyPageLimit * historyPageSize}
+          -commit limit.
+        </p>
+      )}
+      {rows.length > 0 && (
+        <div
+          className="table"
+          tabIndex={0}
+          role="region"
+          aria-label={
+            repository.owner + '/' + repository.name + ' commit history'
+          }
+        >
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Commit evidence</th>
+                <th scope="col">Committed (UTC)</th>
+                <th scope="col">Declared ranges</th>
+                <th scope="col">Changes from previous commit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, index) => {
+                const snapshot = row.snapshot;
+                const older = rows[index + 1]?.snapshot;
+                const changes =
+                  snapshot && older
+                    ? compareSnapshots(older, snapshot, packageName)
+                    : null;
+                const declarations = snapshot
+                  ? categories.flatMap((category) => {
+                      const range =
+                        snapshot.declarations[category + ':' + packageName];
+                      return range === undefined
+                        ? []
+                        : [
+                            <div key={category}>
+                              {category}: {range}
+                            </div>,
+                          ];
+                    })
+                  : [];
+                return (
+                  <tr key={row.sha}>
+                    <td>
+                      <a
+                        href={
+                          'https://github.com/' +
+                          repository.owner +
+                          '/' +
+                          repository.name +
+                          '/commit/' +
+                          row.sha
+                        }
+                        title={row.sha}
+                      >
+                        {row.sha.slice(0, 8)}
+                      </a>
+                      {snapshot && (
+                        <details>
+                          <summary>Provenance</summary>
+                          <a href={snapshot.sourceUrl}>Manifest at commit</a>
+                          <div>Retrieved {snapshot.retrievedAt}</div>
+                          <div>
+                            SHA-256{' '}
+                            <code className="history-hash">
+                              {snapshot.contentHash}
+                            </code>
+                          </div>
+                        </details>
+                      )}
+                    </td>
+                    <td>
+                      <time dateTime={row.committedAt}>{row.committedAt}</time>
+                    </td>
+                    <td>
+                      {row.issue ??
+                        (declarations.length ? declarations : 'Not declared')}
+                    </td>
+                    <td>
+                      {changes
+                        ? changes.length
+                          ? changes.map((change) => (
+                              <div key={change.kind + change.category}>
+                                {change.kind.replace('_', ' ')} ·{' '}
+                                {change.category} · {change.before ?? 'absent'}{' '}
+                                → {change.after ?? 'absent'}
+                              </div>
+                            ))
+                          : 'No declaration change'
+                        : 'Comparison unavailable'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </article>
+  );
+}
+
+export function RepositoryHistory({ packageName }: { packageName: string }) {
+  const [repos, setRepos] = useState('');
+  const [path, setPath] = useState('package.json');
+  const [results, setResults] = useState<RepositoryResult[]>([]);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const active = useRef<AbortController | null>(null);
+  const [client] = useState(() => new GitHubHistoryClient());
+  useEffect(() => () => active.current?.abort(), []);
+
+  async function investigate(targets: RepositoryResult[]) {
+    const controller = new AbortController();
+    active.current = controller;
+    client.startBatch();
+    setBusy(true);
+    setError('');
+    const working = targets.map((target) => ({
+      ...target,
+      rows: [...target.rows],
+      pending: [...target.pending],
+    }));
+    const publish = () =>
+      setResults(
+        working.map((target) => ({
+          ...target,
+          rows: [...target.rows],
+          pending: [...target.pending],
+        })),
+      );
+    const timer = setTimeout(() => controller.abort(), 45_000);
+    publish();
+    try {
+      for (const result of working) {
+        if (!hasMore(result)) continue;
+        if (!result.pending.length) {
+          try {
+            result.anchor ??= await client.resolveHead(
+              result.repository,
+              controller.signal,
+            );
+            const { commits, next } = await client.listManifestCommits(
+              result.repository,
+              result.path,
+              controller.signal,
+              result.page,
+              result.anchor,
+            );
+            const seen = new Set(result.rows.map((row) => row.sha));
+            result.pending = commits.filter((commit) => {
+              if (seen.has(commit.sha)) return false;
+              seen.add(commit.sha);
+              return true;
+            });
+            result.next = next;
+            result.page++;
+            if (!commits.length && !result.rows.length)
+              result.issue = 'No commits found for this manifest path.';
+          } catch (failure) {
+            if (
+              !(failure instanceof GitHubRequestError) ||
+              ![404, 409, 451].includes(failure.status ?? 0)
+            )
+              throw failure;
+            result.issue = failure.message;
+            result.next = false;
+          }
+        }
+        for (const commit of [...result.pending]) {
+          let row: HistoryRow;
+          try {
+            const snapshot = await client.fetchManifest(
+              result.repository,
+              result.path,
+              commit,
+              controller.signal,
+            );
+            row = { ...commit, snapshot };
+          } catch (failure) {
+            if (
+              controller.signal.aborted ||
+              (failure instanceof GitHubRequestError && failure.status !== 404)
+            )
+              throw failure;
+            row = {
+              ...commit,
+              issue:
+                failure instanceof GitHubRequestError
+                  ? 'Manifest missing at this commit'
+                  : failure instanceof Error
+                    ? failure.message
+                    : 'Manifest unavailable',
+            };
+          }
+          result.rows.push(row);
+          result.pending.shift();
+          publish();
+        }
+        publish();
+      }
+    } catch (failure) {
+      setError(
+        controller.signal.aborted
+          ? 'History retrieval stopped. Retrieved evidence is available below.'
+          : failure instanceof Error
+            ? failure.message
+            : 'History retrieval failed.',
+      );
+    } finally {
+      clearTimeout(timer);
+      publish();
+      setBusy(false);
+    }
+  }
+
+  const snapshots = results.reduce(
+    (total, result) => total + result.rows.filter((row) => row.snapshot).length,
+    0,
+  );
+  return (
+    <section className="history" aria-label="Repository history">
+      <h2>Repository history</h2>
+      <p>
+        Inspect changes to <strong>{packageName}</strong> declarations across up
+        to five repositories, with up to 30 commits per repository. Runtime
+        compatibility requires separate testing.
+      </p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          try {
+            void investigate(parseTargets(repos, path.trim()));
+          } catch (failure) {
+            setError(
+              failure instanceof Error
+                ? failure.message
+                : 'Invalid history inputs.',
+            );
+          }
+        }}
+      >
+        <label>
+          Public GitHub repositories, one per line
+          <textarea
+            required
+            rows={3}
+            maxLength={1024}
+            value={repos}
+            onChange={(event) => setRepos(event.target.value)}
+            placeholder="owner/repository"
+          />
+        </label>
+        <label>
+          Manifest path in each repository
+          <input
+            required
+            maxLength={512}
+            value={path}
+            onChange={(event) => setPath(event.target.value)}
+          />
+        </label>
+        <button disabled={busy}>Investigate history</button>
+        {results.some(hasMore) && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void investigate(results)}
+          >
+            Continue history
+          </button>
+        )}
+        {busy && (
+          <button type="button" onClick={() => active.current?.abort()}>
+            Cancel
+          </button>
+        )}
+      </form>
+      <p role="status">
+        {busy && 'Retrieving history… '}
+        {snapshots} snapshots retrieved · {client.used} of {requestLimit}{' '}
+        requests this batch
+        {client.remaining !== null &&
+          ' · ' + client.remaining + ' requests remaining on GitHub'}
+      </p>
+      {error && <p role="alert">{error}</p>}
+      {results.map((result) => (
+        <RepositoryEvidence
+          key={result.repository.owner + '/' + result.repository.name}
+          result={result}
+          packageName={packageName}
+        />
+      ))}
+    </section>
+  );
 }
