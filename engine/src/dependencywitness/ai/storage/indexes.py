@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -55,7 +56,7 @@ class IndexMetadataStore:
         return conn
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS schema_meta (
@@ -109,7 +110,7 @@ class IndexMetadataStore:
         if dimension <= 0:
             raise IndexStorageError("Embedding dimension must be positive.")
         now = _now_iso()
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             try:
                 conn.execute(
                     """
@@ -133,7 +134,7 @@ class IndexMetadataStore:
         )
 
     def get_index(self, index_id: str) -> IndexRecord | None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             row = conn.execute(
                 "SELECT * FROM indexes WHERE index_id = ?", (index_id,)
             ).fetchone()
@@ -150,7 +151,7 @@ class IndexMetadataStore:
         )
 
     def list_indexes(self) -> list[IndexRecord]:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn:
             rows = conn.execute(
                 "SELECT * FROM indexes ORDER BY updated_at DESC, index_id ASC"
             ).fetchall()
@@ -174,7 +175,7 @@ class IndexMetadataStore:
         if self.get_index(index_id) is None:
             raise IndexStorageError(f"Unknown index: {index_id}")
         now = _now_iso()
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.executemany(
                 """
                 INSERT OR REPLACE INTO chunks (
@@ -204,7 +205,7 @@ class IndexMetadataStore:
         return count
 
     def delete_index(self, index_id: str) -> bool:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             cursor = conn.execute(
                 "DELETE FROM indexes WHERE index_id = ?", (index_id,)
             )

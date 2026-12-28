@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: MERGED via PR #16 at 88555d1. M13: MERGED via PR #17 at 6c5a27c. M14: MERGED via PR #18 at ba19da9. M15: MERGED via PR #19 at 82f4c50. M16: IMPLEMENTED AND LOCALLY VERIFIED on feat/m16-ai-eval-and-readiness. All functional milestones complete; UI polish remaining.
+M00–M16 + PR #21 (license/a11y) + PR #22–#24 (UI): MERGED on main at 6539f61. M17 audit & remediation: IN_PROGRESS on audit/m17-comprehensive-review.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -315,3 +315,22 @@ Implemented:
 Local verification:
 - `uv --directory engine run ruff check src tests`: `All checks passed!`
 - `uv --directory engine run pytest -q tests/test_ai_*.py`: `35 passed in 3.11s`
+
+## M17 comprehensive post-implementation audit and remediation
+
+Branch: `audit/m17-comprehensive-review`, base: `6539f61` (`origin/main`, PR #24 squash merge).
+
+Fixed during audit:
+- **AUDIT-001 (HIGH)**: wrapped all SQLite connections in `ai/storage/*.py`, `keyword_store.py`, and `index_manager.py` with `contextlib.closing(...)`.
+- **AUDIT-002 (HIGH)**: added `validate_host_header()` (DNS rebinding guard) and `read_bounded_json()` (enforces 2 MiB limit on actual body bytes, closing chunked-transfer bypass) in `api/security.py` and `api/app.py`.
+- **AUDIT-004 (HIGH)**: added `POST /api/v1/investigations/stream` SSE route emitting progress events + final result.
+- **AUDIT-006 (MEDIUM)**: added `_verify_model_match()` in `IndexManager` rejecting embedding model/dimension mismatches on search and incremental update.
+- **AUDIT-007 (MEDIUM)**: hardened `history.py` `cat-file -s` integer parsing and post-read blob size verification.
+
+Created full audit deliverable suite under `docs/audit/` (9 reports): `AUDIT_REPORT.md`, `REQUIREMENTS_TRACEABILITY.md`, `SECURITY_FINDINGS.md`, `AI_IMPLEMENTATION_GAPS.md`, `TEST_COVERAGE_REPORT.md`, `PERFORMANCE_REPORT.md`, `ACCESSIBILITY_REPORT.md`, `REMEDIATION_PLAN.md`, `RELEASE_READINESS.md`.
+
+Documented open gaps honestly:
+- Direct `langchain-core` / `langgraph` runtime wiring is not active in default paths (custom Python orchestrators are used).
+- `SentenceTransformerEmbeddings` / `FaissVectorStore` are lazy-only; `ollama` is not installed on this Windows host (`ENVIRONMENT_BLOCKED`).
+- React `#/ai` assistant workspace is not yet implemented (`LocalAIClient` only).
+- Local `SiteHeader.tsx` brand scroll-to-top tweak preserved uncommitted.

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -43,7 +44,7 @@ class IndexManager:
     def _existing_hashes(self, index_id: str) -> set[str]:
         import sqlite3
 
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             rows = conn.execute(
                 "SELECT content_hash FROM chunks WHERE index_id = ?", (index_id,)
             ).fetchall()
@@ -57,7 +58,7 @@ class IndexManager:
         if not chunk_ids:
             return {}
         placeholders = ",".join("?" for _ in chunk_ids)
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             rows = conn.execute(
                 f"SELECT chunk_id, content, metadata_json FROM chunks "
                 f"WHERE index_id = ? AND chunk_id IN ({placeholders})",
@@ -71,6 +72,20 @@ class IndexManager:
                 meta = {}
             result[str(chunk_id)] = (str(content), meta if isinstance(meta, dict) else {})
         return result
+
+    def _verify_model_match(self, index_id: str) -> None:
+        record = self.metadata.get_index(index_id)
+        if record is None:
+            raise IndexStorageError(f"Unknown index: {index_id}")
+        if (
+            record.embedding_model != self.embedder.model_name
+            or record.dimension != self.embedder.dimension
+        ):
+            raise IndexStorageError(
+                f"Index model mismatch for {index_id}: index uses "
+                f"{record.embedding_model} ({record.dimension}d), embedder is "
+                f"{self.embedder.model_name} ({self.embedder.dimension}d)."
+            )
 
     def index_documents(
         self,
@@ -87,6 +102,8 @@ class IndexManager:
                 self.embedder.model_name,
                 self.embedder.dimension,
             )
+        else:
+            self._verify_model_match(index_id)
         existing_hashes = self._existing_hashes(index_id)
         vec_path = self._vector_path(index_id)
         vectors = (
@@ -145,8 +162,7 @@ class IndexManager:
         max_candidates: int = 30,
         retrieval_filter: RetrievalFilter | None = None,
     ) -> list[RetrievalHit]:
-        if self.metadata.get_index(index_id) is None:
-            raise IndexStorageError(f"Unknown index: {index_id}")
+        self._verify_model_match(index_id)
         vec_path = self._vector_path(index_id)
         semantic_list: list[tuple[str, str, dict[str, Any]]] = []
         if vec_path.exists():

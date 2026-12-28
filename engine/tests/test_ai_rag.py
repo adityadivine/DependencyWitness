@@ -177,3 +177,24 @@ def test_cli_ai_index_and_search_end_to_end(tmp_path: Path):
     )
     assert search.exit_code == 0, search.output
     assert "finding" in search.stdout.lower() or "experiment" in search.stdout.lower()
+
+
+def test_index_manager_rejects_model_or_dimension_mismatch(tmp_path: Path):
+    from dependencywitness.ai.exceptions import IndexStorageError
+
+    store_dir = tmp_path / "mismatch"
+    m1 = IndexManager(store_dir, LocalHashEmbeddings(dimension=32))
+    doc = make_document(
+        document_id="d1",
+        content="express 5 migration notes",
+        source_type="documentation",
+        investigation_id="inv-1",
+    )
+    assert doc is not None
+    m1.index_documents("idx-mm", "inv-1", [doc])
+
+    m2 = IndexManager(store_dir, LocalHashEmbeddings(dimension=64))
+    with pytest.raises(IndexStorageError, match="model mismatch"):
+        m2.search("idx-mm", "express")
+    with pytest.raises(IndexStorageError, match="model mismatch"):
+        m2.index_documents("idx-mm", "inv-1", [doc])

@@ -87,11 +87,18 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
         if kind != b"blob\n":
             snapshots.append(Snapshot(sha, date, None, [], "Manifest unavailable or not a blob."))
             continue
-        size = int(git("cat-file", "-s", spec) or b"0")
+        try:
+            size = int(git("cat-file", "-s", spec) or b"0")
+        except ValueError:
+            snapshots.append(Snapshot(sha, date, None, [], "Could not determine manifest size."))
+            continue
         if size > MAX_BYTES:
             snapshots.append(Snapshot(sha, date, None, [], "Manifest exceeds 1 MiB."))
             continue
         raw = git("cat-file", "blob", spec) or b""
+        if len(raw) > MAX_BYTES:
+            snapshots.append(Snapshot(sha, date, None, [], "Manifest exceeds 1 MiB."))
+            continue
         digest = hashlib.sha256(raw).hexdigest()
         try:
             data = json.loads(raw)

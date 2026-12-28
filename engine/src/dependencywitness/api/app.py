@@ -22,8 +22,11 @@ from dependencywitness.ai.storage.checkpoints import CheckpointStore
 from dependencywitness.ai.storage.conversations import ConversationStore
 from dependencywitness.ai.storage.indexes import supports_fts5
 from dependencywitness.api.security import (
+    MAX_API_REQUEST_BYTES,
     check_request_size,
+    format_sse_event,
     generate_session_token,
+    validate_host_header,
     validate_origin,
     verify_bearer_token,
 )
@@ -38,8 +41,11 @@ def create_app(
 ) -> Any:
     """Create the optional local FastAPI app (requires ``uv sync --extra ai``)."""
     try:
+        import json as _json
+
         from fastapi import FastAPI, Header, HTTPException, Request
         from fastapi.middleware.cors import CORSMiddleware
+        from fastapi.responses import StreamingResponse
     except ImportError as exc:
         raise OptionalDependencyError(
             "fastapi is not installed. Run: uv sync --extra ai"
@@ -84,6 +90,8 @@ def create_app(
     def require_auth(
         request: Request, authorization: str | None = Header(default=None)
     ) -> None:
+        if not validate_host_header(request.headers.get("host")):
+            raise HTTPException(status_code=403, detail="Host header not permitted.")
         if not validate_origin(request.headers.get("origin"), origins):
             raise HTTPException(status_code=403, detail="Origin not permitted.")
         if not verify_bearer_token(authorization, token):
@@ -94,6 +102,20 @@ def create_app(
                 check_request_size(int(cl))
             except AIError as exc:
                 raise HTTPException(status_code=413, detail=str(exc)) from exc
+
+    async def read_bounded_json(request: Request) -> dict[str, Any]:
+        raw = await request.body()
+        if len(raw) > MAX_API_REQUEST_BYTES:
+            raise HTTPException(
+                status_code=413, detail="Request body exceeds the 2 MiB local API limit."
+            )
+        try:
+            body = _json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError, RecursionError) as exc:
+            raise HTTPException(status_code=400, detail="Invalid JSON request body.") from exc
+        if not isinstance(body, dict):
+            raise HTTPException(status_code=400, detail="JSON object body required.")
+        return body
 
     @app.get("/api/v1/health")
     def health() -> dict[str, Any]:
@@ -128,7 +150,7 @@ def create_app(
     @app.post("/api/v1/indexes")
     async def create_index(request: Request, authorization: str | None = Header(default=None)) -> dict[str, Any]:
         require_auth(request, authorization)
-        body = await request.json()
+        body = await read_bounded_json(request)
         artifact = body.get("artifact")
         if not isinstance(artifact, dict) or "id" not in artifact:
             raise HTTPException(status_code=400, detail="Valid investigation artifact required.")
@@ -149,7 +171,7 @@ def create_app(
     @app.post("/api/v1/search")
     async def search(request: Request, authorization: str | None = Header(default=None)) -> dict[str, Any]:
         require_auth(request, authorization)
-        body = await request.json()
+        body = await read_bounded_json(request)
         index_id = str(body.get("index_id") or "")
         query = str(body.get("query") or "")
         cutoff = body.get("cutoff_timestamp")
@@ -177,7 +199,7 @@ def create_app(
     @app.post("/api/v1/chat")
     async def chat(request: Request, authorization: str | None = Header(default=None)) -> dict[str, Any]:
         require_auth(request, authorization)
-        body = await request.json()
+        body = await read_bounded_json(request)
         index_id = str(body.get("index_id") or "")
         question = str(body.get("question") or "")
         model = str(body.get("model") or cfg.chat_model or "")
@@ -209,7 +231,7 @@ def create_app(
         request: Request, authorization: str | None = Header(default=None)
     ) -> dict[str, Any]:
         require_auth(request, authorization)
-        body = await request.json()
+        body = await read_bounded_json(request)
         model = str(body.get("model") or cfg.chat_model or "")
         if not model:
             raise HTTPException(status_code=400, detail="Model name is required.")
@@ -227,6 +249,41 @@ def create_app(
         )
         cancel_events[state.investigation_id] = event
         return state.to_dict()
+
+    @app.post("/api/v1/investigations/stream")
+    async def stream_investigation(
+        request: Request, authorization: str | None = Header(default=None)
+    ) -> Any:
+        require_auth(request, authorization)
+        body = await read_bounded_json(request)
+        model = str(body.get("model") or cfg.chat_model or "")
+        if not model:
+            raise HTTPException(status_code=400, detail="Model name is required.")
+        frames: list[str] = []
+        event = threading.Event()
+
+        def emit(name: str, payload: dict[str, Any]) -> None:
+            frames.append(format_sse_event(name, payload))
+
+        state = run_investigation(
+            question=str(body.get("question") or ""),
+            index_id=str(body.get("index_id") or ""),
+            manager=manager,
+            provider=provider,
+            model=model,
+            checkpoint_store=checkpoints,
+            cutoff_timestamp=body.get("cutoff_timestamp"),
+            require_approval=bool(body.get("require_approval", False)),
+            cancel_event=event,
+            on_event=emit,
+        )
+        cancel_events[state.investigation_id] = event
+        frames.append(format_sse_event("result", state.to_dict()))
+
+        def iter_frames():
+            yield from frames
+
+        return StreamingResponse(iter_frames(), media_type="text/event-stream")
 
     @app.get("/api/v1/investigations/{investigation_id}")
     def get_investigation(

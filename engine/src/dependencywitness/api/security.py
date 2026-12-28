@@ -47,6 +47,16 @@ def validate_origin(origin: str | None, allowed_origins: set[str]) -> bool:
     return parsed.scheme in ("http", "https") and host in ALLOWED_LOOPBACK_HOSTS
 
 
+def validate_host_header(host_header: str | None) -> bool:
+    """Reject non-loopback Host headers to mitigate DNS rebinding attacks."""
+    if not host_header:
+        return False
+    raw = host_header.strip().lower()
+    parsed = urlparse(f"http://{raw}")
+    hostname = (parsed.hostname or "").lower()
+    return hostname in ALLOWED_LOOPBACK_HOSTS
+
+
 def check_request_size(content_length: int | None) -> None:
     if content_length is not None and content_length > MAX_API_REQUEST_BYTES:
         raise AIError("Request body exceeds the 2 MiB local API limit.")

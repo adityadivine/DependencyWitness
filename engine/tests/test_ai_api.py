@@ -12,6 +12,7 @@ from dependencywitness.api.security import (
     format_sse_event,
     generate_session_token,
     validate_bind_host,
+    validate_host_header,
     validate_origin,
     verify_bearer_token,
 )
@@ -58,3 +59,11 @@ def test_cli_ai_serve_refuses_non_loopback_host():
     res = CliRunner().invoke(app, ["ai", "serve", "--host", "0.0.0.0"])
     assert res.exit_code == 1
     assert "loopback" in res.output.lower()
+
+
+def test_host_header_blocks_dns_rebinding():
+    assert validate_host_header("127.0.0.1:8765") is True
+    assert validate_host_header("localhost:8765") is True
+    assert validate_host_header("[::1]:8765") is True
+    assert validate_host_header("evil.example:8765") is False
+    assert validate_host_header(None) is False
