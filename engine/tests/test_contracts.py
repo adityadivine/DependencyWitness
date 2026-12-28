@@ -4,7 +4,10 @@ from pathlib import Path
 import pytest
 from jsonschema import ValidationError
 
-from dependencywitness.contracts import check_evidence_references, validate_investigation
+from dependencywitness.contracts import (
+    check_evidence_references,
+    validate_investigation,
+)
 
 ROOT = Path(__file__).resolve().parents[2] / 'packages' / 'contracts'
 
