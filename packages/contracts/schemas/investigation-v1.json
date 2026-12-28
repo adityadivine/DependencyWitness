@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dependencywitness.dev/contracts/investigation-v1.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ecosystem": {
+          "const": "npm"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "ecosystem",
+        "name"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 4096
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "commitSha": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "id",
+          "sourceUrl",
+          "retrievedAt"
+        ]
+      }
+    },
+    "findings": {
+      "type": "array",
+      "maxItems": 3000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "repository": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "release": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "status": {
+            "enum": [
+              "declared_compatible",
+              "declared_incompatible",
+              "verified_compatible",
+              "verified_incompatible",
+              "installation_failed",
+              "build_failed",
+              "tests_failed",
+              "environment_unavailable",
+              "untested",
+              "inconclusive"
+            ]
+          },
+          "method": {
+            "enum": [
+              "manifest_range",
+              "local_experiment",
+              "none"
+            ]
+          },
+          "evidenceIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4096
+            }
+          }
+        },
+        "required": [
+          "id",
+          "repository",
+          "release",
+          "status",
+          "method",
+          "evidenceIds",
+          "limitations"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "declared_compatible",
+                    "declared_incompatible"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "method": {
+                  "const": "manifest_range"
+                },
+                "evidenceIds": {
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "verified_compatible",
+                    "verified_incompatible"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "method": {
+                  "const": "local_experiment"
+                },
+                "evidenceIds": {
+                  "minItems": 2
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "createdAt",
+    "package",
+    "evidence",
+    "findings"
+  ]
+}

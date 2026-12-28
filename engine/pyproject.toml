@@ -2,7 +2,7 @@
 name = "dependencywitness"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["typer>=0.15,<1"]
+dependencies = ["typer>=0.15,<1", "jsonschema[format]>=4.23,<5"]
 
 [project.scripts]
 dependencywitness = "dependencywitness.cli:app"
