@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: MERGED via PR #16 at 88555d1. M13: MERGED via PR #17 at 6c5a27c. M14: MERGED via PR #18 at ba19da9. M15: IMPLEMENTED AND LOCALLY VERIFIED on feat/m15-advanced-ai-intelligence. M16: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: MERGED via PR #16 at 88555d1. M13: MERGED via PR #17 at 6c5a27c. M14: MERGED via PR #18 at ba19da9. M15: MERGED via PR #19 at 82f4c50. M16: IMPLEMENTED AND LOCALLY VERIFIED on feat/m16-ai-eval-and-readiness. All functional milestones complete; UI polish remaining.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -301,3 +301,17 @@ Implemented:
 Local verification:
 - `uv --directory engine run ruff check src tests`: `All checks passed!`
 - `uv --directory engine run pytest -q tests/test_ai_*.py`: `31 passed in 1.92s`
+
+## M16 AI evaluation framework and production readiness
+
+Branch: `feat/m16-ai-eval-and-readiness`, base: `82f4c50` (`origin/main`, PR #19 squash merge).
+
+Implemented:
+- `engine/src/dependencywitness/ai/evaluation/metrics.py`: deterministic `precision_at_k`, `recall_at_k`, `citation_validity_rate`, and `run_retrieval_eval()` with temporal-leakage detection.
+- CLI: `dependencywitness ai evaluate` (uses `ignore_cleanup_errors=True` for Windows SQLite handle teardown).
+- Docs: `docs/ai/EVALUATION.md` and `docs/ai/SECURITY.md`.
+- Tests: `engine/tests/test_ai_evaluation.py` (4 tests covering metrics math, zero temporal leakage, prompt-injection citation resistance + agent bounds, and CLI `ai evaluate`).
+
+Local verification:
+- `uv --directory engine run ruff check src tests`: `All checks passed!`
+- `uv --directory engine run pytest -q tests/test_ai_*.py`: `35 passed in 3.11s`

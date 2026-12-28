@@ -569,6 +569,60 @@ def ai_serve(
     uvicorn.run(api, host=bind_host, port=port, log_level="warning")
 
 
+@ai_app.command("evaluate")
+def ai_evaluate() -> None:
+    """Run the deterministic built-in retrieval and temporal-leakage evaluation."""
+    import tempfile
+
+    from dependencywitness.ai.evaluation.metrics import EvalCase, run_retrieval_eval
+    from dependencywitness.ai.indexing.index_manager import IndexManager
+    from dependencywitness.ai.ingestion.documents import make_document
+    from dependencywitness.ai.models.embeddings import LocalHashEmbeddings
+
+    with tempfile.TemporaryDirectory(
+        prefix="dw-ai-eval-", ignore_cleanup_errors=True
+    ) as tmp:
+        manager = IndexManager(Path(tmp) / "eval", LocalHashEmbeddings())
+        docs = [
+            make_document(
+                document_id="doc-2022",
+                content="Express 4 router documentation from 2022",
+                source_type="documentation",
+                investigation_id="eval",
+                source_timestamp="2022-06-01T00:00:00Z",
+            ),
+            make_document(
+                document_id="doc-2025",
+                content="Express 5 router breaking change from 2025",
+                source_type="documentation",
+                investigation_id="eval",
+                source_timestamp="2025-06-01T00:00:00Z",
+            ),
+        ]
+        manager.index_documents("eval", "eval", [d for d in docs if d is not None])
+        report = run_retrieval_eval(
+            manager,
+            "eval",
+            [
+                EvalCase(
+                    case_id="historical-cutoff-2022",
+                    query="Express router documentation",
+                    expected_doc_ids=("doc-2022",),
+                    forbidden_doc_ids=("doc-2025",),
+                    cutoff_timestamp="2022-12-31T23:59:59Z",
+                    top_k=5,
+                ),
+                EvalCase(
+                    case_id="latest-breaking-change",
+                    query="Express 5 breaking change",
+                    expected_doc_ids=("doc-2025",),
+                    top_k=5,
+                ),
+            ],
+        )
+    typer.echo(json.dumps(report, indent=2))
+
+
 @app.command()
 def investigate(
     repository: Path,
