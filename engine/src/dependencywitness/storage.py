@@ -40,6 +40,10 @@ def load(database: Path, identity: str) -> bytes:
         ).fetchone()
         if row is None or not isinstance(row[0], bytes):
             raise StorageError("Artifact missing or invalid.")
-        if json.loads(row[0]).get("id") != identity:
+        try:
+            data = json.loads(row[0])
+        except (ValueError, RecursionError) as exc:
+            raise StorageError("Invalid stored JSON.") from exc
+        if not isinstance(data, dict) or data.get("id") != identity:
             raise StorageError("Artifact identity mismatch.")
         return row[0]
