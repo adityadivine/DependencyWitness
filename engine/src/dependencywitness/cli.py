@@ -279,6 +279,115 @@ def ai_models() -> None:
         typer.echo(f"{model.name}{size}")
 
 
+@ai_app.command("index")
+def ai_index(
+    artifact: Annotated[Path, typer.Option(help="Validated investigation JSON artifact.")],
+    index_id: Annotated[str | None, typer.Option(help="Index identifier (defaults to investigation id).")] = None,
+    index_dir: Annotated[Path | None, typer.Option(help="Local directory for AI index storage.")] = None,
+    use_hash_fallback: Annotated[
+        bool,
+        typer.Option(help="Use deterministic non-semantic hash vectorizer (offline testing only)."),
+    ] = False,
+) -> None:
+    """Index an investigation artifact into SQLite FTS5 and local vector storage."""
+    from dependencywitness.ai.config import AIConfig
+    from dependencywitness.ai.exceptions import AIError
+    from dependencywitness.ai.indexing.index_manager import IndexManager
+    from dependencywitness.ai.ingestion.documents import (
+        ingest_investigation,
+        load_investigation_json,
+    )
+    from dependencywitness.ai.models.embeddings import (
+        LocalHashEmbeddings,
+        SentenceTransformerEmbeddings,
+    )
+
+    config = AIConfig.from_env()
+    target_dir = index_dir or config.index_dir
+    embedder = (
+        LocalHashEmbeddings()
+        if use_hash_fallback
+        else SentenceTransformerEmbeddings(
+            config.embedding_model,
+            allow_download=config.allow_model_download,
+            batch_size=config.embedding_batch_size,
+        )
+    )
+    try:
+        data = load_investigation_json(str(artifact))
+        docs = ingest_investigation(data)
+        resolved_id = index_id or str(data["id"])
+        manager = IndexManager(target_dir, embedder)
+        summary = manager.index_documents(
+            resolved_id,
+            str(data["id"]),
+            docs,
+            max_chunks=config.max_indexed_chunks,
+        )
+    except (AIError, OSError, ValueError) as exc:
+        typer.echo(f"AI indexing failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(
+        f"Indexed {summary.index_id}: docs={summary.documents_seen}, "
+        f"embedded={summary.chunks_embedded}, skipped={summary.chunks_skipped_duplicate}, "
+        f"total={summary.chunks_total}."
+    )
+
+
+@ai_app.command("search")
+def ai_search(
+    index_id: Annotated[str, typer.Option(help="Index identifier to search.")],
+    query: Annotated[str, typer.Option(help="Search query.")],
+    index_dir: Annotated[Path | None, typer.Option(help="Local directory for AI index storage.")] = None,
+    cutoff: Annotated[str | None, typer.Option(help="ISO-8601 historical cutoff timestamp.")] = None,
+    top_k: Annotated[int, typer.Option(min=1, max=50)] = 8,
+    use_hash_fallback: Annotated[
+        bool,
+        typer.Option(help="Use deterministic non-semantic hash vectorizer (offline testing only)."),
+    ] = False,
+) -> None:
+    """Run hybrid semantic + keyword (RRF) search over an indexed investigation."""
+    from dependencywitness.ai.config import AIConfig
+    from dependencywitness.ai.exceptions import AIError
+    from dependencywitness.ai.indexing.index_manager import IndexManager
+    from dependencywitness.ai.models.embeddings import (
+        LocalHashEmbeddings,
+        SentenceTransformerEmbeddings,
+    )
+    from dependencywitness.ai.retrieval.filters import RetrievalFilter
+
+    config = AIConfig.from_env()
+    target_dir = index_dir or config.index_dir
+    embedder = (
+        LocalHashEmbeddings()
+        if use_hash_fallback
+        else SentenceTransformerEmbeddings(
+            config.embedding_model,
+            allow_download=config.allow_model_download,
+            batch_size=config.embedding_batch_size,
+        )
+    )
+    try:
+        manager = IndexManager(target_dir, embedder)
+        hits = manager.search(
+            index_id,
+            query,
+            top_k=top_k,
+            max_candidates=config.max_candidates,
+            retrieval_filter=RetrievalFilter(cutoff_timestamp=cutoff) if cutoff else None,
+        )
+    except (AIError, OSError, ValueError) as exc:
+        typer.echo(f"AI search failed: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    if not hits:
+        typer.echo("No matching evidence found.")
+        return
+    for hit in hits:
+        src = ",".join(hit.sources)
+        typer.echo(f"[{hit.score:.4f}] ({src}) {hit.chunk_id}")
+        typer.echo(f"  {hit.content.splitlines()[0][:140]}")
+
+
 @app.command()
 def investigate(
     repository: Path,
