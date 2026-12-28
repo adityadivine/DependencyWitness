@@ -112,3 +112,5 @@ PR browser verification uses the existing GitHub matrix fixture and retains inve
 ## M06 local engine
 
 M06-T01 in progress on feat/m06-local-engine. Added read-only pinned HEAD history, bounded manifest blobs, SHA-256 and explicit gaps with a synthetic Git fixture. CI pending; no local execution claimed. M06-T02 artifact export remains pending.
+
+M06-T02 initial CLI export added. Uses explicit canonical schema path, structural and reference validation, exclusive output creation, and browser 2 MiB limit. Local source URNs omit filesystem paths and remote credentials. Candidate compatibility is not evaluated. Cross-runtime verification pending.

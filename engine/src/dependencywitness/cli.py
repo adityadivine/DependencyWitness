@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import typer
 
 app = typer.Typer(help="DependencyWitness local analysis engine.", no_args_is_help=True)
@@ -14,4 +17,37 @@ def version() -> None:
 @app.command()
 def status() -> None:
     """Report the current engine capability."""
-    typer.echo("Foundation preview: historical analysis is not implemented yet.")
+    typer.echo("Local Git history analysis available; runtime experiments unavailable.")
+
+
+@app.command()
+def investigate(
+    repository: Path,
+    package: str,
+    output: Path = typer.Option(..., help="New JSON output file."),
+    schema: Path = typer.Option(..., help="Canonical investigation-v1.json schema."),
+    manifest: str = "package.json",
+    limit: int = typer.Option(30, min=1, max=30),
+) -> None:
+    """Export historical declarations without executing repository code."""
+    from jsonschema import ValidationError
+
+    from dependencywitness.artifact import investigate as build
+    from dependencywitness.contracts import check_historical_references, validate_investigation
+    from dependencywitness.history import HistoryError
+
+    try:
+        data = build(repository, package, manifest, limit)
+        validate_investigation(data, json.loads(schema.read_text(encoding="utf-8")))
+        errors = check_historical_references(data)
+        if errors:
+            raise HistoryError("Artifact contains invalid references.")
+        encoded = json.dumps(data, ensure_ascii=True, indent=2).encode("utf-8")
+        if len(encoded) > 2 * 1024 * 1024:
+            raise HistoryError("Artifact exceeds browser import limit.")
+        with output.open("xb") as stream:
+            stream.write(encoded)
+    except (HistoryError, OSError, ValueError, ValidationError) as exc:
+        typer.echo(f"Investigation failed: {type(exc).__name__}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo("Investigation exported.")
