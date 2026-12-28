@@ -20,6 +20,8 @@ jobs:
         with:
           name: npm-license-inventory
           path: dependency-licenses.json
+      - name: Report npm license groups
+        run: cat dependency-licenses.json
       - run: pnpm check
   engine:
     runs-on: ubuntu-latest
@@ -37,6 +39,9 @@ jobs:
         with:
           name: python-license-inventory
           path: engine/dependency-licenses.json
+      - name: Report Python license summary
+        run: |
+          uv run --locked python -c 'import json; data=json.load(open("dependency-licenses.json")); print(json.dumps([dict(name=d["name"],version=d["version"],license=d["license_expression"] or (d["license"] or "")[:160],classifiers=[c for c in d["classifiers"] if c.startswith("License ::")]) for d in data]))'
       - run: uv run --locked ruff check .
       - run: uv run --locked pytest
       - run: uv run --locked dependencywitness --help

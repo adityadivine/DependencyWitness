@@ -25,3 +25,11 @@ Added Apache-2.0 project license from SPDX license text and verified Pages eligi
 CI run 52298015243 passed on 3f19a52, including locked installs and semantic tests. Added automated license inventories; audit review remains pending. M01 remains IN_PROGRESS pending D00-01.
 
 Verified pinned LICENSE files for revdeps, git-pkgs and deps.dev. Dependency inventory review and preliminary bibliography verification remain pending.
+
+Latest three runs 52298264000, 52298255774 and 52298125695 passed. Added readable public license metadata to CI logs because artifact ZIP contents cannot be inspected directly through the available interface. Review remains pending; PR #3 stays draft.
+
+Run 52298798465 passed. Reviewed license logs and identified GPLv3+ rfc3987, MPL-2.0 fqdn and metadata ambiguities. Documented remediation and notice review; D00-01 remains open.
+
+Maintainer explicitly selected MIT instead of Apache-2.0 on 2026-12-28. Updated project license and package metadata; upstream licenses unchanged. Verify locked CI after metadata change.
+
+Maintainer approved deferral of remaining D00-01 audit to M09. M01 engineering baseline passed; final MIT revision CI status: completed / success. Acceptance conditional on final CI; M02 next after merge.
