@@ -9,8 +9,71 @@ import {
 import {
   importInvestigation,
   serializeInvestigation,
+  verifyInvestigation,
   type Investigation,
 } from './investigations';
+
+const exampleInvestigation = verifyInvestigation({
+  schemaVersion: '1.0.0',
+  id: 'synthetic-report',
+  createdAt: '2025-02-01T00:00:00Z',
+  package: { ecosystem: 'npm', name: 'example-package' },
+  evidence: [
+    {
+      id: 'registry',
+      sourceUrl: 'https://example.invalid/registry',
+      retrievedAt: '2025-02-01T00:00:00Z',
+    },
+    {
+      id: 'manifest',
+      sourceUrl: 'https://example.invalid/manifest',
+      retrievedAt: '2025-02-01T00:00:00Z',
+      commitSha: 'a'.repeat(40),
+      path: 'package.json',
+      sha256: 'b'.repeat(64),
+    },
+  ],
+  releases: [
+    {
+      version: '1.2.0',
+      publishedAt: '2025-01-01T00:00:00Z',
+      evidenceId: 'registry',
+    },
+  ],
+  repositories: [
+    {
+      id: 'example/project',
+      owner: 'example',
+      name: 'project',
+      url: 'https://example.invalid/project',
+    },
+  ],
+  snapshots: [
+    {
+      id: 'snapshot',
+      repositoryId: 'example/project',
+      commitSha: 'a'.repeat(40),
+      committedAt: '2025-01-10T00:00:00Z',
+      manifestPath: 'package.json',
+      evidenceId: 'manifest',
+      declarations: [
+        { name: 'example-package', range: '^1.0.0', category: 'dependencies' },
+      ],
+    },
+  ],
+  findings: [
+    {
+      id: 'finding',
+      repository: 'example/project',
+      release: '1.2.0',
+      status: 'declared_compatible',
+      method: 'manifest_range',
+      evidenceIds: ['registry', 'manifest'],
+      snapshotId: 'snapshot',
+      limitations: ['Synthetic data for demonstration.'],
+    },
+  ],
+});
 
 export function InvestigationLibrary() {
   const [records, setRecords] = useState<SavedInvestigation[]>([]);
@@ -158,6 +221,7 @@ export function InvestigationLibrary() {
             declarations, finding counts and source evidence when those records
             are present.
           </p>
+          <InvestigationReport data={exampleInvestigation} />
         </section>
       )}
       {selected && (
