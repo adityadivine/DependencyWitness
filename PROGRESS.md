@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: IMPLEMENTED AND LOCALLY VERIFIED on feat/m11-rag-ingestion-retrieval; CI pending. M12 through M16: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: MERGED via PR #11 at a1a86c0. M08: MERGED via PR #12 at 6ffe617. M09: MERGED via PR #13 at f92f400. M10: MERGED via PR #14 at d22862d. M11: MERGED via PR #15 at 9b3909b. M12: IMPLEMENTED AND LOCALLY VERIFIED on feat/m12-langchain-qa-citations. M13 through M16: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -242,3 +242,19 @@ Local verification:
 Remaining:
 - Push `feat/m11-rag-ingestion-retrieval`, open PR, confirm CI passes, and leave merge to maintainer.
 - M12 (LangChain QA chains, structured citations, and conversation context) is next after merge.
+
+## M12 grounded QA, citation validation and conversations
+
+Branch: `feat/m12-langchain-qa-citations`, base: `9b3909b` (`origin/main`, PR #15 squash merge).
+
+Implemented:
+- `engine/src/dependencywitness/ai/prompts/system.py`: prompt-injection-resistant system prompt and `<evidence>` untrusted-data framing with closing-tag escaping.
+- `engine/src/dependencywitness/ai/chains/question_answering.py`: `Citation`, `GroundedAnswer`, strict `validate_citations()` rejecting fabricated IDs, short-circuit on empty evidence, safe fallback for non-JSON model replies, and `epistemic_label="ai_interpretation"`.
+- `engine/src/dependencywitness/ai/chains/comparison.py`: scoped cross-repository/version comparison prompt builder.
+- `engine/src/dependencywitness/ai/storage/conversations.py`: versioned SQLite `ConversationStore` persisting conversations and validated citations.
+- CLI: `dependencywitness ai chat`.
+- Tests: `engine/tests/test_ai_qa.py` (8 deterministic tests).
+
+Local verification:
+- `uv --directory engine run ruff check src tests`: `All checks passed!`
+- `uv --directory engine run pytest -q tests/test_ai_foundation.py tests/test_ai_rag.py tests/test_ai_qa.py`: `20 passed in 1.28s`
