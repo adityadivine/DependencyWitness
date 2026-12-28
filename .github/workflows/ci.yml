@@ -15,6 +15,11 @@ jobs:
         with:
           node-version: '22'
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm licenses list --json > dependency-licenses.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-license-inventory
+          path: dependency-licenses.json
       - run: pnpm check
   engine:
     runs-on: ubuntu-latest
@@ -25,6 +30,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked --python 3.12
+      - name: Inventory installed Python license metadata
+        run: |
+          uv run --locked python -c 'import importlib.metadata as m,json; print(json.dumps([dict(name=d.metadata.get("Name"),version=d.version,license_expression=d.metadata.get("License-Expression"),license=d.metadata.get("License"),classifiers=d.metadata.get_all("Classifier",[])) for d in m.distributions()],indent=2))' > dependency-licenses.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-license-inventory
+          path: engine/dependency-licenses.json
       - run: uv run --locked ruff check .
       - run: uv run --locked pytest
       - run: uv run --locked dependencywitness --help
