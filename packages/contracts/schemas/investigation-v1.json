@@ -1,6 +1,200 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dependencywitness.dev/contracts/investigation-v1.json",
+  "$defs": {
+    "experimentCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "phase": {
+          "enum": ["install", "build", "test", "compatibility"]
+        },
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        }
+      },
+      "required": ["id", "phase", "argv"]
+    },
+    "experimentLimits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpus": { "type": "number", "minimum": 0.25, "maximum": 8 },
+        "memoryMb": { "type": "integer", "minimum": 128, "maximum": 8192 },
+        "pidsLimit": { "type": "integer", "minimum": 16, "maximum": 1024 },
+        "commandTimeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 300 },
+        "workspaceMaxBytes": { "type": "integer", "minimum": 1048576, "maximum": 536870912 },
+        "maxOutputBytes": { "type": "integer", "minimum": 1024, "maximum": 65536 },
+        "concurrency": { "const": 1 },
+        "lifecycleScripts": { "enum": ["disabled", "enabled"] }
+      },
+      "required": [
+        "cpus",
+        "memoryMb",
+        "pidsLimit",
+        "commandTimeoutSeconds",
+        "workspaceMaxBytes",
+        "maxOutputBytes",
+        "concurrency",
+        "lifecycleScripts"
+      ]
+    },
+    "experimentCleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workspace": {
+          "enum": ["verified_absent", "cleanup_failed", "not_created"]
+        },
+        "container": {
+          "enum": ["verified_absent", "cleanup_failed", "not_created"]
+        },
+        "failures": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 10,
+          "items": {
+            "enum": [
+              "workspace_remove_failed",
+              "workspace_presence_unverified",
+              "container_remove_failed",
+              "container_presence_unverified"
+            ]
+          }
+        }
+      },
+      "required": ["workspace", "container", "failures"]
+    },
+    "experimentCommandResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+        },
+        "phase": {
+          "enum": ["install", "build", "test", "compatibility"]
+        },
+        "argv": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "status": {
+          "enum": ["exited", "timed_out", "cancelled", "infrastructure_failed"]
+        },
+        "exitCode": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 255
+        },
+        "timedOut": { "type": "boolean" },
+        "cancelled": { "type": "boolean" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "durationMs": { "type": "integer", "minimum": 0, "maximum": 3600000 },
+        "stdout": { "type": "string", "maxLength": 70000 },
+        "stderr": { "type": "string", "maxLength": 70000 },
+        "stdoutTruncated": { "type": "boolean" },
+        "stderrTruncated": { "type": "boolean" },
+        "containerCleanup": {
+          "enum": ["verified_absent", "cleanup_failed", "not_created"]
+        }
+      },
+      "required": [
+        "id",
+        "phase",
+        "argv",
+        "status",
+        "exitCode",
+        "timedOut",
+        "cancelled",
+        "startedAt",
+        "completedAt",
+        "durationMs",
+        "stdout",
+        "stderr",
+        "stdoutTruncated",
+        "stderrTruncated",
+        "containerCleanup"
+      ]
+    },
+    "experimentRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": { "enum": ["passed", "failed", "unavailable"] },
+        "evidenceId": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "dependencyVersion": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "timed_out",
+            "cancelled",
+            "isolation_failed",
+            "infrastructure_failed",
+            "not_run"
+          ]
+        },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "completedAt": { "type": "string", "format": "date-time" },
+        "manifestSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "commandResults": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/$defs/experimentCommandResult" }
+        },
+        "cleanup": { "$ref": "#/$defs/experimentCleanup" }
+      },
+      "required": ["outcome", "evidenceId"]
+    },
+    "experimentIsolation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": { "const": "strict-v1" },
+        "runtime": { "enum": ["docker", "podman"] },
+        "runtimeVersion": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "image": { "type": "string", "minLength": 1, "maxLength": 512 },
+        "imageDigest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "user": { "const": "65532:65532" },
+        "network": { "const": "none" },
+        "readOnlyRootfs": { "const": true },
+        "capabilities": { "const": "none" },
+        "noNewPrivileges": { "const": true }
+      },
+      "required": [
+        "profile",
+        "runtime",
+        "runtimeVersion",
+        "image",
+        "imageDigest",
+        "user",
+        "network",
+        "readOnlyRootfs",
+        "capabilities",
+        "noNewPrivileges"
+      ]
+    }
+  },
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -393,48 +587,10 @@
             "maxLength": 4096
           },
           "baseline": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "outcome": {
-                "enum": [
-                  "passed",
-                  "failed",
-                  "unavailable"
-                ]
-              },
-              "evidenceId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 4096
-              }
-            },
-            "required": [
-              "outcome",
-              "evidenceId"
-            ]
+            "$ref": "#/$defs/experimentRun"
           },
           "modified": {
-            "type": "object",
-            "additionalProperties": false,
-            "properties": {
-              "outcome": {
-                "enum": [
-                  "passed",
-                  "failed",
-                  "unavailable"
-                ]
-              },
-              "evidenceId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 4096
-              }
-            },
-            "required": [
-              "outcome",
-              "evidenceId"
-            ]
+            "$ref": "#/$defs/experimentRun"
           },
           "environment": {
             "type": "string",
@@ -449,6 +605,33 @@
               "maxLength": 4096
             },
             "maxItems": 100
+          },
+          "baselineVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "planDigest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "commands": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8,
+            "items": {
+              "$ref": "#/$defs/experimentCommand"
+            }
+          },
+          "limits": {
+            "$ref": "#/$defs/experimentLimits"
+          },
+          "isolation": {
+            "$ref": "#/$defs/experimentIsolation"
           }
         },
         "required": [
@@ -459,7 +642,23 @@
           "modified",
           "environment",
           "limitations"
-        ]
+        ],
+        "dependentRequired": {
+          "planDigest": [
+            "baselineVersion",
+            "approvedAt",
+            "commands",
+            "limits",
+            "isolation"
+          ],
+          "commands": [
+            "planDigest",
+            "baselineVersion",
+            "approvedAt",
+            "limits",
+            "isolation"
+          ]
+        }
       },
       "maxItems": 1000
     }

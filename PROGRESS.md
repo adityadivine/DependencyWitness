@@ -1,6 +1,6 @@
 # Progress
 
-M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED. M06: acceptance verified on feat/m06-local-engine; awaiting review and merge. M07 through M10: NOT_STARTED.
+M00: COMPLETED (conditional). M01 and M02: MERGED. M03: MERGED via PR #6 at 0dc8e78. M04: MERGED via PR #7 at b4acc86. M05: MERGED via PR #8 at 394e2ca. M06: MERGED via PR #10 at 07a51af. M07: LIVE DOCKER VERIFIED on feat/m07-isolated-experiments (PR #11); awaiting maintainer review and merge. M08 through M10: NOT_STARTED.
 
 T01/T02: authored; runtime verification pending. T03: expanded entity schemas and initial evidence reference checks authored; full integrity and tests pending. T04: CI and quality tooling authored; first run observed queued (52296809218). T05: licensing pending. D00-01/D00-02 open.
 
@@ -130,3 +130,38 @@ M06 checkpoint: Foundation 52315387135 and browser 52315387117 passed on 27f7ba8
 ## M06 acceptance
 
 M06-T01 and M06-T02 verified on 2d68866: Foundation 52317090098 and browser 52317090091 passed. Bounded committed Git history, missing and oversized manifests, shallow and truncated history, privacy omissions, SQLite round trips and malformed payload rejection are covered. The hosted browser imports an actual CLI-generated artifact. Only non-bare SHA-1 repository roots are supported; numeric declaration allowlist is conservative and does not evaluate compatibility. No third-party code execution, public deployment or physical disk exhaustion test claimed. PR #10 awaits review; M07 begins after merge.
+
+## M07 isolated experiments (handoff recovery and verification)
+
+Branch: `feat/m07-isolated-experiments`, base: `07a51af` (`origin/main`, PR #10 squash merge).
+
+Recovered DeepSeek's uncommitted M07 implementation from `C:\Users\adity\OneDrive\Documentos\deepseek-harness\default-workspace\DependencyWitness`:
+- `engine/src/dependencywitness/isolation.py`: fail-closed `strict-v1` container isolation preflight (`docker`/`podman` CLI adapter) verifying non-root user `65532:65532`, dropped capabilities, `no-new-privileges`, read-only rootfs, `--network=none`, workspace ownership, fixed environment allowlist, absence of container socket, cgroup memory/CPU/PIDs limits, timeout enforcement and cleanup.
+- `engine/src/dependencywitness/experiment.py`: explicit plan creation and HMAC-verified approval (`--approve <planDigest>`), pinned commit `git archive` extraction with symlink/path-traversal/size/entry-count guards, separate baseline/candidate workspaces, single-run lock, secret/path redaction, bounded output capture, workspace storage watcher, cleanup verification and conservative classification.
+- `engine/src/dependencywitness/cli.py`: `experiment preflight`, `experiment plan` and `experiment run` subcommands with `SIGINT`/`SIGTERM` cancellation, exclusive output creation, 2 MiB browser limit and schema/reference validation.
+- `packages/contracts/schemas/investigation-v1.json`, `engine/src/dependencywitness/contracts.py`, `apps/web/src/contracts.ts`, `packages/contracts/fixtures/valid-experiment.json` and `semantic-reference-case.json`: canonical contract extension and cross-runtime `classifyExperiment` / `checkHistoricalReferences` consistency checks.
+
+Issues found and fixed during handoff verification:
+- Replaced `allOf` `if`/`then` in `packages/contracts/schemas/investigation-v1.json` with Draft 2020-12 `dependentRequired` to resolve AJV strict mode `strictRequired` compilation error.
+- Updated `apps/web/src/contracts.test.ts` to keep `baseline.commandResults[0].phase` in sync with `commands[0].phase` in the phase classification loop.
+- Fixed 5 Ruff lint issues in `engine/tests/helpers.py`, `engine/tests/test_experiment.py` and `engine/tests/test_isolation.py`.
+
+Verification run on this host:
+- `uv --directory engine run ruff check src tests`: `All checks passed!`
+- `uv --directory engine run pytest -q`: `72 passed in 36.65s` (uses deterministic `FakeRuntime` doubles; does not execute real containers).
+- `pnpm.cmd check` (using local `.corepack-bin`): ESLint passed, `tsc --noEmit` passed, Vitest `8 passed (46 tests)`, Vite production build succeeded (`dist/assets/index-DTaPbXqo.js`, 460.81 kB).
+
+Live Docker Desktop verification (`Docker Engine 29.10.2`, `desktop-linux`, `node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400`):
+- **Real bug caught and fixed**: `CliRuntime._arguments()` passed `type=bind,source=...,target=/workspace,rw` to `--mount`. Docker rejects `,rw` (`invalid field 'rw' must be a key=value pair`, exit code 125). Removed `,rw` (Docker bind mounts are read-write by default) and added a regression test in `engine/tests/test_isolation.py`.
+- **Environment note**: `engine/.venv/Scripts/python.exe` inside the earlier harness workspace carries an inherited Windows `Low Mandatory Level` integrity label, which blocks access to `\\.\pipe\dockerDesktopLinuxEngine`. Live Docker verification was therefore executed using the normal Medium-IL system Python (`Python 3.13`) with `PYTHONPATH=engine/src`.
+- **All 16 `strict-v1` isolation canary checks passed**: `runtime_available`, `image_digest_resolved`, `non_root_user`, `capabilities_dropped`, `no_new_privileges`, `read_only_rootfs`, `network_none`, `workspace_ownership`, `environment_isolation`, `no_docker_socket`, `memory_limit`, `cpu_limit`, `pids_limit`, `timeout_enforcement`, `container_cleanup`, `workspace_cleanup`.
+- **All 5 live synthetic Git end-to-end scenarios passed** (each schema-validated, reference-checked, original repo untouched, container & workspace cleanup `verified_absent`):
+  - `compatible` → `verified_compatible` (`baseline=passed`, `modified=passed`)
+  - `candidate_incompatible` → `verified_incompatible` (`baseline=passed`, `modified=failed`)
+  - `failed_baseline` → `inconclusive` (`baseline=failed`, `modified=not_run`)
+  - `timeout` → `inconclusive` (`baseline=timed_out`, `modified=not_run`)
+  - `cancelled` → `inconclusive` (`baseline=cancelled`, `modified=not_run`)
+
+Remaining:
+- Confirm updated CI passes on PR #11 (`feat/m07-isolated-experiments`), mark ready for review, and leave squash merge to the maintainer.
+- Untracked scratch files from the earlier harness session (`.corepack-bin/`, `.pnpm-check.log`, `engine/.tmp/`, `engine/dependencywitness-*.lock`, `engine/dependencywitness-preflight-*`, `engine/pytest-of-adity/`) are intentionally excluded from git commits.
