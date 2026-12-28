@@ -8,6 +8,7 @@ import {
 } from './investigationStore';
 import { AnalysisPanel } from './AnalysisPanel';
 import { SiteHeader } from './components/SiteHeader';
+import { SiteFooter } from './components/SiteFooter';
 import {
   importInvestigation,
   serializeInvestigation,
@@ -289,10 +290,7 @@ export function InvestigationLibrary() {
           <InvestigationReport key={selected.id} data={selected.data} />
         </section>
       )}
-      <footer className="site-footer">
-        <span>DependencyWitness · MIT License</span>
-        <span>Declared compatibility does not prove runtime compatibility.</span>
-      </footer>
+      <SiteFooter />
     </main>
     </>
   );
