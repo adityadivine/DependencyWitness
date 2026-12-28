@@ -34,3 +34,6 @@ Default investigation bounds: five repositories, twenty releases and thirty snap
 
 ## Risks
 API limits, incomplete historical data, non-semver declarations, unavailable historical environments, malicious repositories and incomplete test coverage. Surface uncertainty rather than inventing results.
+
+## Conditional M00 acceptance
+Maintainer accepted M00 conditionally on 2026-12-28. The mandatory deferred gates in docs/M00_ACCEPTANCE.md supersede the original M00 gate for this decision only. M01 remains NOT_STARTED.
