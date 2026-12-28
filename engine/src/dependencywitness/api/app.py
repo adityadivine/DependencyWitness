@@ -254,34 +254,77 @@ def create_app(
     async def stream_investigation(
         request: Request, authorization: str | None = Header(default=None)
     ) -> Any:
+        import asyncio
+
         require_auth(request, authorization)
         body = await read_bounded_json(request)
         model = str(body.get("model") or cfg.chat_model or "")
         if not model:
             raise HTTPException(status_code=400, detail="Model name is required.")
-        frames: list[str] = []
-        event = threading.Event()
+
+        loop = asyncio.get_running_loop()
+        event_queue: asyncio.Queue[str | None] = asyncio.Queue(maxsize=256)
+        cancel_event = threading.Event()
+        question = str(body.get("question") or "")
+        index_id = str(body.get("index_id") or "")
+        cutoff = body.get("cutoff_timestamp")
+        require_approval = bool(body.get("require_approval", False))
+
+        def push_frame(frame: str | None) -> None:
+            def _put() -> None:
+                if event_queue.full():
+                    if frame is not None:
+                        return
+                    try:
+                        event_queue.get_nowait()
+                    except asyncio.QueueEmpty:
+                        pass
+                event_queue.put_nowait(frame)
+
+            try:
+                loop.call_soon_threadsafe(_put)
+            except RuntimeError:
+                # Event loop already closed (client disconnected).
+                pass
 
         def emit(name: str, payload: dict[str, Any]) -> None:
-            frames.append(format_sse_event(name, payload))
+            if name == "investigation_started" and "investigation_id" in payload:
+                cancel_events[str(payload["investigation_id"])] = cancel_event
+            push_frame(format_sse_event(name, payload))
 
-        state = run_investigation(
-            question=str(body.get("question") or ""),
-            index_id=str(body.get("index_id") or ""),
-            manager=manager,
-            provider=provider,
-            model=model,
-            checkpoint_store=checkpoints,
-            cutoff_timestamp=body.get("cutoff_timestamp"),
-            require_approval=bool(body.get("require_approval", False)),
-            cancel_event=event,
-            on_event=emit,
-        )
-        cancel_events[state.investigation_id] = event
-        frames.append(format_sse_event("result", state.to_dict()))
+        def worker() -> None:
+            try:
+                state = run_investigation(
+                    question=question,
+                    index_id=index_id,
+                    manager=manager,
+                    provider=provider,
+                    model=model,
+                    checkpoint_store=checkpoints,
+                    cutoff_timestamp=cutoff,
+                    require_approval=require_approval,
+                    cancel_event=cancel_event,
+                    on_event=emit,
+                )
+                cancel_events[state.investigation_id] = cancel_event
+                push_frame(format_sse_event("result", state.to_dict()))
+            except Exception as exc:  # noqa: BLE001 - emit safe failure frame
+                push_frame(format_sse_event("investigation_failed", {"error": type(exc).__name__}))
+            finally:
+                push_frame(None)
 
-        def iter_frames():
-            yield from frames
+        thread = threading.Thread(target=worker, daemon=True)
+        thread.start()
+
+        async def iter_frames():
+            try:
+                while True:
+                    frame = await event_queue.get()
+                    if frame is None:
+                        break
+                    yield frame
+            finally:
+                cancel_event.set()
 
         return StreamingResponse(iter_frames(), media_type="text/event-stream")
 

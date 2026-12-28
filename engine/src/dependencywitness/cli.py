@@ -281,15 +281,18 @@ def ai_models() -> None:
 
 @ai_app.command("index")
 def ai_index(
-    artifact: Annotated[Path, typer.Option(help="Validated investigation JSON artifact.")],
-    index_id: Annotated[str | None, typer.Option(help="Index identifier (defaults to investigation id).")] = None,
+    artifact: Annotated[Path | None, typer.Option(help="Validated investigation JSON artifact.")] = None,
+    repo: Annotated[Path | None, typer.Option(help="Local repository directory to ingest safely.")] = None,
+    path: Annotated[list[str] | None, typer.Option(help="Explicit relative file path(s) to include when using --repo.")] = None,
+    index_id: Annotated[str | None, typer.Option(help="Index identifier (defaults to investigation id or repo name).")] = None,
     index_dir: Annotated[Path | None, typer.Option(help="Local directory for AI index storage.")] = None,
+    max_files: Annotated[int, typer.Option(min=1, max=500)] = 100,
     use_hash_fallback: Annotated[
         bool,
         typer.Option(help="Use deterministic non-semantic hash vectorizer (offline testing only)."),
     ] = False,
 ) -> None:
-    """Index an investigation artifact into SQLite FTS5 and local vector storage."""
+    """Index an investigation artifact or bounded local repository into SQLite FTS5 and vector storage."""
     from dependencywitness.ai.config import AIConfig
     from dependencywitness.ai.exceptions import AIError
     from dependencywitness.ai.indexing.index_manager import IndexManager
@@ -297,10 +300,15 @@ def ai_index(
         ingest_investigation,
         load_investigation_json,
     )
+    from dependencywitness.ai.ingestion.repository import ingest_repository_files
     from dependencywitness.ai.models.embeddings import (
         LocalHashEmbeddings,
         SentenceTransformerEmbeddings,
     )
+
+    if (artifact is None) == (repo is None):
+        typer.echo("AI indexing failed: provide exactly one of --artifact or --repo.", err=True)
+        raise typer.Exit(1)
 
     config = AIConfig.from_env()
     target_dir = index_dir or config.index_dir
@@ -314,13 +322,25 @@ def ai_index(
         )
     )
     try:
-        data = load_investigation_json(str(artifact))
-        docs = ingest_investigation(data)
-        resolved_id = index_id or str(data["id"])
+        if artifact is not None:
+            data = load_investigation_json(str(artifact))
+            docs = ingest_investigation(data)
+            resolved_id = index_id or str(data["id"])
+            inv_id = str(data["id"])
+        else:
+            assert repo is not None
+            resolved_id = index_id or repo.resolve().name
+            inv_id = resolved_id
+            docs = ingest_repository_files(
+                repo,
+                investigation_id=inv_id,
+                selected_paths=path or None,
+                max_files=max_files,
+            )
         manager = IndexManager(target_dir, embedder)
         summary = manager.index_documents(
             resolved_id,
-            str(data["id"]),
+            inv_id,
             docs,
             max_chunks=config.max_indexed_chunks,
         )
