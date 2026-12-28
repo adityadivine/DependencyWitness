@@ -51,7 +51,7 @@ def investigate(
             raise HistoryError("Artifact exceeds browser import limit.")
         with output.open("xb") as stream:
             stream.write(encoded)
-    except (HistoryError, OSError, ValueError, ValidationError) as exc:
+    except (HistoryError, OSError, ValueError, RecursionError, ValidationError) as exc:
         typer.echo(f"Investigation failed: {type(exc).__name__}", err=True)
         raise typer.Exit(1) from exc
     typer.echo("Investigation exported.")
@@ -84,7 +84,7 @@ def store(
         if check_historical_references(data):
             raise StorageError("Invalid artifact references.")
         save(database, data["id"], payload)
-    except (OSError, ValueError, ValidationError, sqlite3.Error, StorageError) as exc:
+    except (OSError, ValueError, RecursionError, ValidationError, sqlite3.Error, StorageError) as exc:
         typer.echo(f"Storage failed: {type(exc).__name__}", err=True)
         raise typer.Exit(1) from exc
     typer.echo("Investigation stored.")
@@ -116,7 +116,7 @@ def restore(
             raise StorageError("Invalid artifact references.")
         with output.open("xb") as stream:
             stream.write(payload)
-    except (OSError, ValueError, ValidationError, sqlite3.Error, StorageError) as exc:
+    except (OSError, ValueError, RecursionError, ValidationError, sqlite3.Error, StorageError) as exc:
         typer.echo(f"Restore failed: {type(exc).__name__}", err=True)
         raise typer.Exit(1) from exc
     typer.echo("Investigation restored.")

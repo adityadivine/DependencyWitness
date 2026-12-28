@@ -50,7 +50,8 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
         try:
             result = subprocess.run(
                 ["git", "--no-pager", "--literal-pathspecs", "-c", "protocol.allow=never",
-                 "-c", "protocol.file.allow=never", "-C", str(root), *args],
+                 "-c", "protocol.file.allow=never", "-c", "core.fsmonitor=false",
+                 "-C", str(root), *args],
                 env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                 timeout=min(remaining, 10), check=False,
             )
@@ -62,6 +63,10 @@ def history(repository: Path, manifest: str = "package.json", limit: int = 30,
             raise HistoryError("Git could not read repository history.")
         return result.stdout
 
+    if git("rev-parse", "--is-bare-repository") != b"false\n":
+        raise HistoryError("A non-bare repository is required.")
+    if git("rev-parse", "--show-prefix") != b"\n":
+        raise HistoryError("Select the repository root, not a subdirectory.")
     head = (git("rev-parse", "--verify", "HEAD^{commit}") or b"").decode().strip()
     if not re.fullmatch(r"[a-f0-9]{40}", head):
         raise HistoryError("Only SHA-1 Git repositories are supported.")

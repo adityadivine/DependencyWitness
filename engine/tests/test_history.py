@@ -113,3 +113,44 @@ def test_export_omits_private_references(tmp_path):
     assert artifact["findings"][0]["status"] == "inconclusive"
     assert "secret" not in json.dumps(artifact)
     assert str(tmp_path) not in json.dumps(artifact)
+
+
+def test_repository_boundaries_and_shallow_history(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(source), *args])
+
+    with pytest.raises(HistoryError):
+        history(source)
+    git("init")
+    git("config", "user.email", "fixture@example.invalid")
+    git("config", "user.name", "Fixture")
+    manifest = source / "package.json"
+    manifest.write_text('{"dependencies":{"express":"^4"}}')
+    git("add", "package.json")
+    git("commit", "-m", "first")
+    manifest.write_text('{"dependencies":{"express":"^5"}}')
+    git("commit", "-am", "second")
+    subdir = source / "nested"
+    subdir.mkdir()
+    with pytest.raises(HistoryError, match="repository root"):
+        history(subdir)
+    clone = tmp_path / "shallow"
+    git("clone", "--no-local", "--depth=1", str(source), str(clone))
+    snapshots = history(clone)
+    assert len(snapshots) == 1
+    assert "Shallow repository" in snapshots[0].limitation
+    assert "History truncated" not in snapshots[0].limitation
+
+
+def test_store_rejects_deep_json(tmp_path):
+    artifact = tmp_path / "deep.json"
+    artifact.write_text("[" * 10000 + "]" * 10000)
+    database = tmp_path / "db.sqlite"
+    schema = Path(__file__).resolve().parents[2] / "packages/contracts/schemas/investigation-v1.json"
+    result = CliRunner().invoke(app, ["store", str(artifact), str(database), "--schema", str(schema)])
+    assert result.exit_code == 1
+    assert "Storage failed" in result.output
+    assert not database.exists()
