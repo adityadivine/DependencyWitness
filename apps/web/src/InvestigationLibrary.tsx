@@ -7,6 +7,7 @@ import {
   type SavedInvestigation,
 } from './investigationStore';
 import { AnalysisPanel } from './AnalysisPanel';
+import { SiteHeader } from './components/SiteHeader';
 import {
   importInvestigation,
   serializeInvestigation,
@@ -141,16 +142,16 @@ export function InvestigationLibrary() {
   }
 
   return (
-    <main className="shell">
-      <header>
-        <span className="brand">DependencyWitness</span>
-        <a href="#/">Package explorer</a>
-      </header>
-      <h1 className="intro">Saved investigations</h1>
-      <p>
-        Investigations are stored in this browser. Export a JSON copy to move
-        one between devices.
-      </p>
+    <>
+      <SiteHeader active="investigations" />
+      <main className="shell">
+        <div className="intro">
+          <h1>Saved investigations</h1>
+          <p>
+            Investigations are stored in this browser. Export a JSON copy to
+            move one between devices.
+          </p>
+        </div>
       <label>
         Import investigation JSON{' '}
         <input
@@ -201,15 +202,16 @@ export function InvestigationLibrary() {
           ))}
         </ul>
       )}
-      <button
-        type="button"
-        onClick={() => {
-          setSelectedId('synthetic-example');
-          setConfirmDelete(false);
-        }}
-      >
-        Show example report
-      </button>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => {
+            setSelectedId('synthetic-example');
+            setConfirmDelete(false);
+          }}
+        >
+          Show example report
+        </button>
       {example && (
         <section aria-label="Example report">
           <h2>Example report</h2>
@@ -287,7 +289,12 @@ export function InvestigationLibrary() {
           <InvestigationReport key={selected.id} data={selected.data} />
         </section>
       )}
+      <footer className="site-footer">
+        <span>DependencyWitness · MIT License</span>
+        <span>Declared compatibility does not prove runtime compatibility.</span>
+      </footer>
     </main>
+    </>
   );
 }
 
