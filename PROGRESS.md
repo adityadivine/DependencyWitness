@@ -1,18 +1,7 @@
 # Progress
 
-Updated: 2026-12-28
+M00: COMPLETED (conditional). M01: IN_PROGRESS. M02 through M10: NOT_STARTED.
 
-M00: COMPLETED (conditional maintainer acceptance). M01 through M10: NOT_STARTED.
+M01-T01 and M01-T02: initial web workspace and Python CLI scaffold authored; installation, lockfiles and tests pending. M01-T03 through T05: NOT_STARTED. Deferred gates D00-01 and D00-02 remain open.
 
-| Task | Status | Evidence |
-| --- | --- | --- |
-| M00-T01 | COMPLETED | Repository and environment inventory recorded. |
-| M00-T02 | DEFERRED | Preliminary related work documented; final source and license verification outstanding. |
-| M00-T03 | DEFERRED | Network restrictions prevent live API and browser CORS probes. |
-| M00-T04 | COMPLETED | Architecture, threat model and 29 implementation tasks drafted. |
-| M00-T05 | COMPLETED | Maintainer explicitly accepted conditional completion on 2026-12-28. |
-
-No application code, builds or runtime tests. Originality is not established. See docs/M00_ACCEPTANCE.md for mandatory deferred gates.
-
-## Next execution checkpoint
-Stop before M01. Await maintainer instruction after PR review. Start M01 on a new branch from merged main. Batch related changes into atomic commits; never rewrite remote history or push directly to main.
+No dependency installation, build or tests executed in this increment. Next: validate dependency resolution, generate lockfiles, implement shared contracts, CI and license review. Do not mark M01 complete until checks pass.
