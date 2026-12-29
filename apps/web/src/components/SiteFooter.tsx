@@ -8,7 +8,7 @@ export function SiteFooter() {
       </div>
       <nav className="footer-contacts" aria-label="Developer contact">
         <a
-          href="https://github.com/adityadivine"
+          href="https://github.com/adityadivine/DependencyWitness"
           target="_blank"
           rel="noopener noreferrer"
         >
