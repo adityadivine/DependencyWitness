@@ -3,7 +3,7 @@ import { ThemeToggle } from './ThemeToggle';
 export function SiteHeader({
   active,
 }: {
-  active: 'explorer' | 'investigations' | 'ai';
+  active: 'explorer' | 'investigations' | 'ai' | 'docs';
 }) {
   return (
     <header className="site-header">
@@ -64,6 +64,13 @@ export function SiteHeader({
               aria-current={active === 'ai' ? 'page' : undefined}
             >
               AI assistant
+            </a>
+            <a
+              href="#/docs"
+              className={active === 'docs' ? 'nav-link active' : 'nav-link'}
+              aria-current={active === 'docs' ? 'page' : undefined}
+            >
+              Docs
             </a>
             <ThemeToggle />
           </nav>

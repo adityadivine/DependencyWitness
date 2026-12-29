@@ -7,6 +7,7 @@ import { LandingShowcase, QuickPackages } from './components/LandingShowcase';
 import { RepositoryHistory } from './RepositoryHistory';
 import { InvestigationLibrary } from './InvestigationLibrary';
 import { AIAssistant } from './features/ai/AIAssistant';
+import { DocsPage } from './components/DocsPage';
 import { compareVersions, readCache, writeCache } from './releaseTools';
 export function App() {
   const [route, setRoute] = useState(() => typeof location === 'undefined' ? '' : location.hash);
@@ -17,6 +18,7 @@ export function App() {
   }, []);
   if (route === '#/investigations') return <InvestigationLibrary />;
   if (route === '#/ai') return <AIAssistant />;
+  if (route === '#/docs') return <DocsPage />;
   return <PackageExplorer />;
 }
 
